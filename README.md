@@ -1,6 +1,6 @@
 # ccpr
 
-Restore your Claude Code terminal sessions after a Mac restart.
+![ccpr: Resume every Claude Code session in your terminal after a restart.](docs/banner.svg)
 
 Claude Code keeps no list of the terminal tabs you had open. After a reboot you are left remembering which sessions were running and where. ccpr takes a snapshot of your live sessions every minute. After a restart it lists what was running and offers to resume each session in a new tab.
 
