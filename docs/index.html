@@ -47,6 +47,9 @@ code { font-family: var(--f-code); font-size: .88em; background: var(--green-t);
 .install .cmd { flex: 1; min-width: 0; background: none; border-radius: 0; padding: clamp(14px, 2.2vw, 20px) clamp(14px, 2.4vw, 22px); font: 400 clamp(16px, 2.3vw, 25px)/1.1 var(--f-code); color: #fff; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
 .install .cmd i { font-style: normal; color: var(--green-l); margin-right: .6ch; user-select: none; }
 .install .copy { flex: none; border: 0; border-left: var(--stroke); background: var(--green-l); color: var(--ink); font: 800 15px var(--f-body); letter-spacing: .06em; text-transform: uppercase; padding: 0 clamp(14px, 2.4vw, 24px); cursor: pointer; }
+.badges { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.badges a { display: inline-flex; line-height: 0; }
+.badges img { height: 20px; display: block; }
 .install .copy:hover { background: #4def9f; }
 .install .copy.copied { background: var(--paper); }
 .meta { margin-top: 16px; display: flex; font: 600 15px var(--f-body); }
@@ -206,6 +209,10 @@ footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; p
       <div class="install">
         <code class="cmd"><i aria-hidden="true">$</i>npx ccpr-tool install</code>
         <button class="copy" id="install-copy" type="button" aria-label="Copy install command: npx ccpr-tool install">Copy</button>
+      </div>
+      <div class="badges">
+        <a href="https://www.npmjs.com/package/ccpr-tool" rel="noopener"><img src="https://img.shields.io/npm/v/ccpr-tool?style=flat-square&amp;color=00a35c" alt="npm version" height="20"></a>
+        <a href="https://www.npmjs.com/package/ccpr-tool" rel="noopener"><img src="https://img.shields.io/npm/dm/ccpr-tool?style=flat-square" alt="npm downloads" height="20"></a>
       </div>
       <div class="meta"><a href="https://github.com/jordanl17/ccpr" rel="noopener">github.com/jordanl17/ccpr &rarr;</a></div>
     </div>

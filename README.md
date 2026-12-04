@@ -1,5 +1,7 @@
 # ccpr
 
+[![npm version](https://img.shields.io/npm/v/ccpr-tool)](https://www.npmjs.com/package/ccpr-tool) [![npm downloads](https://img.shields.io/npm/dm/ccpr-tool)](https://www.npmjs.com/package/ccpr-tool)
+
 ![ccpr: Resume every Claude Code session in your terminal after a restart.](docs/banner.svg)
 
 ccpr is for those of us who hoard Claude Code sessions. Sessions left open for days use more and more memory, until the Mac slows down and needs a restart. Restarting closes every tab, and the record of which sessions were open goes with them.
