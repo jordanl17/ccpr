@@ -1,5 +1,6 @@
 import { cancel, confirm, intro, isCancel, log, multiselect, outro } from '@clack/prompts'
 import { arm } from './arming.js'
+import { isAutoOff, setAuto } from './auto.js'
 import { repair, runChecks, type Check, type CheckStatus } from './doctor.js'
 import { formatPendingList } from './format.js'
 import { install, uninstall } from './install.js'
@@ -52,6 +53,22 @@ export async function runList(context: Context): Promise<void> {
 export function runArmCommand(context: Context): void {
   const count = runArm(context)
   console.log(`${count} sessions queued. ${ARM_HINT}`)
+}
+
+export type AutoState = 'on' | 'off'
+
+const AUTO_MESSAGES: Record<AutoState, string> = {
+  on: 'New tabs in a freshly started terminal will offer to resume again.',
+  off: "New tabs will no longer offer to resume on their own. Run 'ccpr resume' in a folder, or 'ccpr arm' for several tabs.",
+}
+
+export function runAuto(context: Context, state: AutoState | undefined): void {
+  if (state === undefined) {
+    console.log(`Automatic resume offer: ${isAutoOff(context.paths) ? 'off' : 'on'}`)
+    return
+  }
+  setAuto(context.paths, state === 'on')
+  console.log(AUTO_MESSAGES[state])
 }
 
 const STATUS_LABEL: Record<CheckStatus, string> = { ok: 'ok  ', warn: 'warn', fail: 'FAIL' }

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { setAuto } from '../src/auto.js'
 import { runChecks, repair } from '../src/doctor.js'
 import { install, reloadLaunchJob, uninstall } from '../src/install.js'
 import { buildPlist, parseProgramArguments } from '../src/plist.js'
@@ -31,6 +32,24 @@ describe('install', () => {
     install(context)
     expect(readFileSync(context.paths.bundleFile, 'utf8')).toBe('// v2')
     expect(existsSync(`${context.paths.bundleFile}.tmp`)).toBe(false)
+  })
+
+  it('keeps an existing auto-off marker on reinstall and on uninstall', () => {
+    const { context } = makeContext()
+    install(context)
+    setAuto(context.paths, false)
+    install(context)
+    expect(existsSync(context.paths.autoOffFile)).toBe(true)
+    uninstall(context, false)
+    expect(existsSync(context.paths.autoOffFile)).toBe(true)
+  })
+
+  it('deletes the auto-off marker with the rest of the data on uninstall --delete-data', () => {
+    const { context } = makeContext()
+    install(context)
+    setAuto(context.paths, false)
+    uninstall(context, true)
+    expect(existsSync(context.paths.autoOffFile)).toBe(false)
   })
 
   it('keeps working when run from the installed copy itself', () => {
@@ -135,7 +154,7 @@ describe('doctor', () => {
     writeSessionFile(context, { pid: 1, sessionId: 'abc' })
     install(context)
     const checks = runChecks(context)
-    expect(checks.map((entry) => entry.status)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'ok'])
+    expect(checks.map((entry) => entry.status)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'])
   })
 
   it('fails when the plist is missing', () => {

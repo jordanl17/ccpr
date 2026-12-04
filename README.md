@@ -50,12 +50,21 @@ This queues every pending session for 10 minutes. Press Cmd-T once per session. 
 
 If your terminal app was started in the last five minutes, a new tab also claims the session that was launched from that tab's folder, without running `ccpr arm`. This helps when the terminal restores your tabs on its own. The freshness check knows Ghostty, iTerm2, Terminal and WezTerm.
 
+### Turn off the automatic prompt
+
+```sh
+ccpr auto off
+```
+
+This stops new tabs offering a resume on their own after the terminal app starts. Tabs opened after `ccpr arm` still ask. `ccpr auto on` turns it back on, and `ccpr auto` shows the current state.
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `ccpr`, `ccpr list` | Show pending sessions and offer to queue some |
 | `ccpr arm` | Queue all pending sessions for 10 minutes |
+| `ccpr auto on\|off` | Turn the offer in a freshly started terminal on or off |
 | `ccpr install` | Install the launch agent and shell hook |
 | `ccpr uninstall` | Remove them and offer to delete saved data |
 | `ccpr snapshot` | Save live sessions (run by launchd) |
@@ -79,7 +88,7 @@ Each session is claimed by one tab only, using an atomic directory per session i
 - It does not restore terminal layout, scrollback or unsent prompts.
 - If two sessions start in the same folder, each can come back in the other's tab.
 - The launch agent stores the path of the node binary. If that node is removed, for example by a version manager, new shells print a warning until you run `npx ccpr-tool doctor --fix`.
-- The shell hook runs once per new shell. It does nothing unless the queue is armed or the terminal app started recently.
+- The shell hook runs once per new shell. It does nothing unless the queue is armed or the terminal app started recently, and `ccpr auto off` ignores the recent start.
 
 ## Uninstall
 

@@ -1,0 +1,14 @@
+import { existsSync, rmSync, writeFileSync } from 'node:fs'
+import { ensureDir } from './files.js'
+import type { Paths } from './paths.js'
+
+export const isAutoOff = (paths: Paths): boolean => existsSync(paths.autoOffFile)
+
+export function setAuto(paths: Paths, on: boolean): void {
+  if (on) {
+    rmSync(paths.autoOffFile, { force: true })
+    return
+  }
+  ensureDir(paths.dataDir)
+  writeFileSync(paths.autoOffFile, '')
+}

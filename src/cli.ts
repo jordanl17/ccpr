@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { Command } from 'commander'
+import { Argument, Command } from 'commander'
 import pkg from '../package.json' with { type: 'json' }
 import { claimEntry, formatClaim } from './claim.js'
 import { createSystemContext } from './context.js'
 import { writeSnapshot } from './snapshots.js'
-import { runArmCommand, runDoctor, runInstall, runList, runUninstall } from './ui.js'
+import { runArmCommand, runAuto, runDoctor, runInstall, runList, runUninstall, type AutoState } from './ui.js'
 
 const program = new Command()
   .name('ccpr')
@@ -20,6 +20,12 @@ program
   .command('arm')
   .description('Queue all pending sessions for 10 minutes, then press Cmd-T once per session')
   .action(() => runArmCommand(createSystemContext()))
+
+program
+  .command('auto')
+  .description('Turn the offer to resume in a freshly started terminal on or off')
+  .addArgument(new Argument('[state]', 'on or off; omit to show the current state').choices(['on', 'off']))
+  .action((state: AutoState | undefined) => runAuto(createSystemContext(), state))
 
 program
   .command('install')
