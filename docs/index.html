@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ccpr</title>
-<meta name="description" content="Restore Claude Code terminal sessions after a Mac restart. ccpr snapshots your live sessions every minute and offers to resume each one in a new tab.">
+<meta name="description" content="Restart your Mac without losing your Claude Code sessions. ccpr notes your open sessions every minute and offers to resume each one after the restart.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2300a35c'/%3E%3Cpath d='M3 17h7l3-9 5 17 3-8h8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -203,13 +203,13 @@ footer .sp { margin-left: auto; color: var(--soft); }
   <section class="hero">
     <div>
       <h1>ccpr<span>.</span></h1>
-      <p class="tagline">Restores your Claude Code sessions after a restart.</p>
-      <p class="sub">Restart your Mac or quit the terminal, and each session offers to resume.</p>
+      <p class="tagline">Restart your Mac without losing your Claude Code sessions.</p>
+      <p class="sub">For those of us who hoard Claude Code sessions. Restart and each tab offers to resume.</p>
       <div class="install">
         <code class="cmd"><i aria-hidden="true">$</i>npx ccpr-tool install</code>
         <button class="copy" id="install-copy" type="button" aria-label="Copy install command: npx ccpr-tool install">Copy</button>
       </div>
-      <div class="meta"><span>Run it once in your terminal.</span><span>Open source. Installs from npm. macOS and zsh.</span><a href="https://github.com/jordanl17/ccpr" rel="noopener">github.com/jordanl17/ccpr &rarr;</a></div>
+      <div class="meta"><a href="https://github.com/jordanl17/ccpr" rel="noopener">github.com/jordanl17/ccpr &rarr;</a></div>
     </div>
 
     <div class="device" id="device">
@@ -245,9 +245,9 @@ footer .sp { margin-left: auto; color: var(--soft); }
     <div class="problem">
       <div>
         <h2>A restart closes <em>every</em> tab.</h2>
-        <p>Each Claude Code session runs in its own terminal tab, and some stay open for days.</p>
-        <p><strong>Restart your Mac or quit the terminal and the tabs close.</strong> The record of which sessions were open goes with them.</p>
-        <p>The conversations are still on disk. Finding each one and resuming it by hand is the slow part.</p>
+        <p>Sessions left open for days use more and more memory, until the Mac slows down and needs a restart.</p>
+        <p><strong>Restarting closes every tab</strong>, and the record of which sessions were open goes with them.</p>
+        <p>The conversations are still on disk, but finding each one and resuming it by hand is the slow part.</p>
       </div>
       <div class="ba">
         <div class="tabset before"><span class="lbl">Before</span><div class="tabs"><div class="tab">api-migration<small>3f9a-61c2</small></div><div class="tab">docs-rewrite<small>b07e-d418</small></div><div class="tab">flaky-tests<small>91cd-0a5e</small></div></div></div>
@@ -271,7 +271,7 @@ footer .sp { margin-left: auto; color: var(--soft); }
           <span class="n" aria-hidden="true">2</span>
           <h3>Restart</h3>
           <h4>Restart as normal.</h4>
-          <p>Update macOS, quit the terminal, lose power. Nothing to do first.</p>
+          <p>Restart when the Mac slows down, update macOS, quit the terminal or lose power. Nothing to do first.</p>
         </li>
         <li class="pstep">
           <span class="n" aria-hidden="true">3</span>
