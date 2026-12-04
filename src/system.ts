@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
+import { constants } from 'node:os'
 import { basename } from 'node:path'
 import type { Paths } from './paths.js'
 
@@ -94,7 +95,7 @@ export function systemRunInteractive(command: string, args: string[], cwd: strin
       console.error(`ccpr: could not start ${command}: ${result.error.message}`)
       return 127
     }
-    return result.status ?? 1
+    return result.signal === null ? (result.status ?? 1) : 128 + (constants.signals[result.signal] ?? 0)
   } finally {
     IGNORED_WHILE_CHILD_RUNS.forEach((signal) => process.off(signal, ignore))
   }
