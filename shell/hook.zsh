@@ -59,7 +59,7 @@ _ccpr_claim_on_first_prompt() {
   local answer
   read -r answer
   if [[ $answer == n ]]; then
-    rmdir -- $_ccpr_dir/claims/${fields[2]} 2>/dev/null
+    [[ ${claim_flags[1]:-} == --fresh ]] && rmdir -- $_ccpr_dir/claims/${fields[2]} 2>/dev/null
     return 0
   fi
   cd -- ${fields[3]} && claude --resume ${fields[2]}

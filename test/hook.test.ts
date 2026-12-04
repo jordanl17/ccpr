@@ -143,6 +143,15 @@ describe.skipIf(hasZsh() === false)('shell hook', () => {
     expect(existsSync(claimDir)).toBe(true)
   })
 
+  it('keeps the claim when the reply is n in an armed tab', () => {
+    const sandbox = makeSandbox()
+    const claimDir = join(sandbox.dataDir, 'claims', 'abc-123')
+    mkdirSync(claimDir, { recursive: true })
+    writeFileSync(join(sandbox.dataDir, 'armed'), '{}')
+    sandbox.run({ etime: '3-00:00:00', reply: 'n' })
+    expect(existsSync(claimDir)).toBe(true)
+  })
+
   it('keeps working under user options that change regex and array behaviour', () => {
     const sandbox = makeSandbox()
     sandbox.run({ etime: '12:34', reply: '', preamble: 'setopt BASH_REMATCH KSH_ARRAYS NO_UNSET' })
