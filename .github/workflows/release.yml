@@ -3,6 +3,12 @@ name: Release
 on:
   push:
     branches: [main]
+    paths:
+      - src/**
+      - shell/**
+      - package.json
+      - pnpm-lock.yaml
+      - tsdown.config.ts
 
 permissions:
   contents: write
