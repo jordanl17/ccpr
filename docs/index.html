@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ccpr</title>
 <meta name="description" content="Restore Claude Code terminal sessions after a Mac restart. ccpr snapshots your live sessions every minute and offers to resume each one in a new tab.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230a9a62'/%3E%3Cpath d='M3 17h7l3-9 5 17 3-8h8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2300a35c'/%3E%3Cpath d='M3 17h7l3-9 5 17 3-8h8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,400..900&family=Mona+Sans:wght@400..800&family=Fragment+Mono&display=swap">
 <style>
 :root {
-  --ground: #eaf4ee; --paper: #ffffff; --ink: #0f2e26; --soft: #46665b; --line: #c5ddd0;
-  --green: #0a9a62; --green-d: #066c45; --green-l: #34cf90; --green-t: #d3f0e2;
-  --shock: #ff4a1c; --shock-d: #c7330c; --amber: #f4a100;
-  --screen: #0b2a21; --screen-fg: #c9f5e0; --screen-dim: #7fb79d;
+  --ground: #f3faf6; --paper: #ffffff; --ink: #04150f; --soft: #2c463c; --line: #a9d9bf;
+  --green: #00a35c; --green-d: #007a43; --green-l: #1fe08b; --green-t: #d3f7e3;
+  --shock: #ff3d00; --shock-d: #d12e00; --amber: #ffad00;
+  --screen: #021a10; --screen-fg: #dcffeb; --screen-dim: #6cc795;
   --f-display: "Hubot Sans", system-ui, sans-serif; --f-body: "Mona Sans", system-ui, sans-serif; --f-code: "Fragment Mono", ui-monospace, monospace;
   --stroke: 3px solid var(--ink);
   color-scheme: light;
@@ -47,7 +47,7 @@ code { font-family: var(--f-code); font-size: .88em; background: var(--green-t);
 .install .cmd { flex: 1; min-width: 0; background: none; border-radius: 0; padding: clamp(14px, 2.2vw, 20px) clamp(14px, 2.4vw, 22px); font: 400 clamp(16px, 2.3vw, 25px)/1.1 var(--f-code); color: #fff; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
 .install .cmd i { font-style: normal; color: var(--green-l); margin-right: .6ch; user-select: none; }
 .install .copy { flex: none; border: 0; border-left: var(--stroke); background: var(--green-l); color: var(--ink); font: 800 15px var(--f-body); letter-spacing: .06em; text-transform: uppercase; padding: 0 clamp(14px, 2.4vw, 24px); cursor: pointer; }
-.install .copy:hover { background: #5be0a8; }
+.install .copy:hover { background: #4def9f; }
 .install .copy.copied { background: var(--paper); }
 .meta { margin-top: 16px; display: flex; gap: 6px 16px; flex-wrap: wrap; font: 600 15px var(--f-body); color: var(--soft); }
 .meta a { color: var(--green-d); text-underline-offset: 4px; }
@@ -57,12 +57,12 @@ code { font-family: var(--f-code); font-size: .88em; background: var(--green-t);
 .device::before { content: ""; position: absolute; left: 50%; top: -27px; width: 42%; height: 24px; transform: translateX(-50%); border: var(--stroke); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--green-d); }
 .device.shake { animation: shake .32s cubic-bezier(.36, .07, .19, .97); }
 @keyframes shake { 0%, 100% { transform: none; } 15% { transform: translate(-7px, 2px) rotate(-1deg); } 35% { transform: translate(6px, -2px) rotate(.8deg); } 55% { transform: translate(-4px, 1px); } 75% { transform: translate(3px, 0); } }
-.dev-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 12px; color: #fff; font: 800 13px var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
+.dev-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 12px; color: var(--ink); font: 800 13px var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
 .dev-count { font: 400 13px var(--f-code); letter-spacing: 0; text-transform: none; background: var(--ink); color: var(--screen-fg); padding: 3px 8px; border-radius: 4px; min-width: 7ch; text-align: center; }
 
 .screen { position: relative; background: var(--screen); color: var(--screen-fg); border: var(--stroke); border-radius: 8px; overflow: hidden; padding: 16px; display: grid; gap: 14px; font: 400 14px/1.4 var(--f-code); }
 .vitals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 120px; align-content: start; }
-.vital { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border: 2px solid #1d4a3b; border-radius: 4px; transition: opacity .25s, transform .25s; }
+.vital { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border: 2px solid #0f4a2e; border-radius: 4px; transition: opacity .25s, transform .25s; }
 .vital svg { width: 30px; height: 16px; }
 .vital svg path { fill: none; stroke: var(--green-l); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .vital b { font-weight: 400; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -71,7 +71,7 @@ code { font-family: var(--f-code); font-size: .88em; background: var(--green-t);
 .vital.back { border-color: var(--green-l); }
 .vital.back small { color: var(--green-l); }
 .vital.back svg path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .45s ease-out forwards; }
-.monitor { position: relative; height: 70px; border-top: 2px solid #1d4a3b; border-bottom: 2px solid #1d4a3b; overflow: hidden; }
+.monitor { position: relative; height: 70px; border-top: 2px solid #0f4a2e; border-bottom: 2px solid #0f4a2e; overflow: hidden; }
 .monitor svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .monitor path { fill: none; stroke: var(--green-l); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .monitor .beat { width: 200%; animation: scroll 2.4s linear infinite; }
@@ -93,10 +93,10 @@ code { font-family: var(--f-code); font-size: .88em; background: var(--green-t);
 .controls { display: grid; justify-items: center; gap: 12px; padding: 26px 0 2px; }
 .bezel { width: 160px; height: 160px; border-radius: 50%; border: var(--stroke); background: var(--green-d); display: grid; place-items: center; }
 .shock { width: 124px; height: 124px; margin-top: -8px; border-radius: 50%; border: var(--stroke); background: var(--shock); cursor: pointer; display: grid; place-items: center; box-shadow: 0 8px 0 var(--ink); transition: transform .07s, box-shadow .07s, background .07s; -webkit-tap-highlight-color: transparent; }
-.shock:hover { background: #ff5f37; }
+.shock:hover { background: #ff5a24; }
 .shock:active, .shock.down { transform: translateY(8px); box-shadow: 0 0 0 var(--ink); background: var(--shock-d); }
 .shock svg { width: 58px; height: 58px; }
-.ctl-label { font: 900 15px var(--f-display); font-stretch: 115%; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
+.ctl-label { font: 900 15px var(--f-display); font-stretch: 115%; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
 
 /* sections */
 section.blk { padding-block: 72px; border-top: 2px solid var(--ink); }
@@ -110,14 +110,14 @@ h2 em { font-style: normal; color: var(--shock); }
 .tabset.after .lbl { color: var(--shock-d); }
 .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .tab { border: 2px solid var(--line); border-radius: 6px; padding: 10px; min-width: 0; font: 700 14px var(--f-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--green-t); color: var(--green-d); }
-.tab small { display: block; font: 400 11px var(--f-code); opacity: .75; margin-top: 3px; }
-.after .tab { background: #ffe6dc; border-color: #f6c3b0; color: #9d3210; }
+.tab small { display: block; font: 400 11px var(--f-code); margin-top: 3px; }
+.after .tab { background: #ffd9c8; border-color: #ffad8c; color: #a82600; }
 .restart { justify-self: center; background: var(--shock); color: #fff; border: var(--stroke); font: 800 14px var(--f-body); letter-spacing: .1em; text-transform: uppercase; padding: 6px 18px; border-radius: 6px; }
 
 .placard { background: var(--paper); border: var(--stroke); border-radius: 14px; overflow: hidden; }
 .placard-head { background: var(--green); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; gap: 12px; flex-wrap: wrap; border-bottom: var(--stroke); }
 .placard-head h2 { color: #fff; font-size: clamp(28px, 4vw, 42px); }
-.placard-head .tag { font: 800 14px var(--f-body); letter-spacing: .04em; }
+.placard-head .tag { font: 800 14px var(--f-body); letter-spacing: .04em; color: var(--ink); }
 .psteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pstep { padding: 30px 28px 32px; min-width: 0; }
 .pstep + .pstep { border-left: var(--stroke); }
@@ -131,23 +131,23 @@ h2 em { font-style: normal; color: var(--shock); }
 .tablewrap { margin-top: 30px; background: var(--paper); border: var(--stroke); border-radius: 10px; overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 460px; }
 th { text-align: left; font: 800 12px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--soft); padding: 14px 18px 10px; border-bottom: 2px solid var(--ink); }
-td { padding: 12px 18px; border-top: 2px solid #e1efe7; vertical-align: middle; font-size: 17px; line-height: 1.4; }
+td { padding: 12px 18px; border-top: 2px solid #d0eadb; vertical-align: middle; font-size: 17px; line-height: 1.4; }
 .cc { position: relative; border: 2px solid var(--green-d); background: var(--green-t); color: var(--green-d); font: 400 15px var(--f-code); padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-.cc:hover { background: #bfeadb; }
+.cc:hover { background: #a6eec8; }
 .cc.copied { background: var(--green); border-color: var(--green); color: #fff; }
 .cc .tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--ink); color: #fff; font: 700 12px var(--f-body); padding: 4px 10px; border-radius: 4px; opacity: 0; pointer-events: none; }
 .cc.copied .tip { opacity: 1; }
 
 .never ul, .limits ol { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 0; }
 .never ul { grid-template-columns: 1fr 1fr; border: var(--stroke); border-radius: 10px; overflow: hidden; background: var(--paper); }
-.never li { display: flex; gap: 14px; align-items: flex-start; padding: 22px 24px; font: 800 19px/1.25 var(--f-display); min-width: 0; border-bottom: 2px solid #e1efe7; }
-.never li:nth-child(odd) { border-right: 2px solid #e1efe7; }
+.never li { display: flex; gap: 14px; align-items: flex-start; padding: 22px 24px; font: 800 19px/1.25 var(--f-display); min-width: 0; border-bottom: 2px solid #d0eadb; }
+.never li:nth-child(odd) { border-right: 2px solid #d0eadb; }
 .never li:nth-last-child(-n+2) { border-bottom: 0; }
 .never li small { display: block; font: 400 16px/1.45 var(--f-body); color: var(--soft); margin-top: 6px; }
 .tick { flex: none; width: 26px; height: 26px; margin-top: -1px; }
 .tick path { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .limits ol { gap: 14px; }
-.limits li { display: flex; gap: 18px; background: #fff6dc; border: var(--stroke); border-radius: 10px; padding: 20px 22px; align-items: flex-start; }
+.limits li { display: flex; gap: 18px; background: #fff0c2; border: var(--stroke); border-radius: 10px; padding: 20px 22px; align-items: flex-start; }
 .tri { flex: none; width: 46px; height: 42px; display: grid; place-items: end center; padding-bottom: 4px; font: 900 17px var(--f-display); color: var(--ink); position: relative; }
 .tri svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tri span { position: relative; }
@@ -169,11 +169,11 @@ footer .sp { margin-left: auto; color: var(--soft); }
 @media (max-width: 640px) {
   .never ul { grid-template-columns: 1fr; }
   .never li:nth-child(odd) { border-right: 0; }
-  .never li:nth-last-child(2) { border-bottom: 2px solid #e1efe7; }
+  .never li:nth-last-child(2) { border-bottom: 2px solid #d0eadb; }
   .placard-head, .pstep { padding-inline: 20px; }
   table, tbody, tr, td { display: block; min-width: 0; }
   thead { display: none; }
-  tr + tr { border-top: 2px solid #e1efe7; }
+  tr + tr { border-top: 2px solid #d0eadb; }
   td { border: 0; padding: 14px 16px 0; }
   td + td { padding: 8px 16px 14px; font-size: 16px; }
 }
@@ -233,7 +233,7 @@ footer .sp { margin-left: auto; color: var(--soft); }
       <div class="controls">
         <div class="bezel">
           <button type="button" class="shock" id="shock" aria-label="Shock: bring the tabs back">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56 C9 40 5 24 15 15 C22 9 30 12 32 19 C34 12 42 9 49 15 C59 24 55 40 32 56Z" fill="#fff" stroke="#0f2e26" stroke-width="3" stroke-linejoin="round"/><path d="M35 17 L26 34 H33 L29 47 L40 28 H33 Z" fill="#ff4a1c" stroke="#0f2e26" stroke-width="2" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56 C9 40 5 24 15 15 C22 9 30 12 32 19 C34 12 42 9 49 15 C59 24 55 40 32 56Z" fill="#fff" stroke="#04150f" stroke-width="3" stroke-linejoin="round"/><path d="M35 17 L26 34 H33 L29 47 L40 28 H33 Z" fill="#ff3d00" stroke="#04150f" stroke-width="2" stroke-linejoin="round"/></svg>
           </button>
         </div>
         <span class="ctl-label">Shock</span>
@@ -314,9 +314,9 @@ footer .sp { margin-left: auto; color: var(--soft); }
   <section class="blk limits" id="limits">
     <h2>What it can't do yet.</h2>
     <ol>
-      <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#f4a100" stroke="#0f2e26" stroke-width="3" stroke-linejoin="round"/></svg><span>A</span></span><div><h3>macOS and zsh only.</h3><p>Other systems and shells are not supported.</p></div></li>
-      <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#f4a100" stroke="#0f2e26" stroke-width="3" stroke-linejoin="round"/></svg><span>B</span></span><div><h3>It relies on an undocumented Claude Code file.</h3><p>ccpr reads <code>~/.claude/sessions</code>, which Claude Code does not document, so an update could change it. <code>ccpr doctor</code> checks for this, and ccpr warns when it finds zero sessions.</p></div></li>
-      <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#f4a100" stroke="#0f2e26" stroke-width="3" stroke-linejoin="round"/></svg><span>C</span></span><div><h3>Sessions started in the same folder may swap tabs.</h3><p>If two sessions start in the same folder, each can come back in the other's tab.</p></div></li>
+      <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#ffad00" stroke="#04150f" stroke-width="3" stroke-linejoin="round"/></svg><span>A</span></span><div><h3>macOS and zsh only.</h3><p>Other systems and shells are not supported.</p></div></li>
+      <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#ffad00" stroke="#04150f" stroke-width="3" stroke-linejoin="round"/></svg><span>B</span></span><div><h3>It relies on an undocumented Claude Code file.</h3><p>ccpr reads <code>~/.claude/sessions</code>, which Claude Code does not document, so an update could change it. <code>ccpr doctor</code> checks for this, and ccpr warns when it finds zero sessions.</p></div></li>
+      <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#ffad00" stroke="#04150f" stroke-width="3" stroke-linejoin="round"/></svg><span>C</span></span><div><h3>Sessions started in the same folder may swap tabs.</h3><p>If two sessions start in the same folder, each can come back in the other's tab.</p></div></li>
     </ol>
   </section>
 </div>
