@@ -2,7 +2,7 @@ import { homedir, uptime } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { stableNodePath } from './node-path.js'
 import { resolvePaths } from './paths.js'
-import { systemLaunchctl, systemProcessTable, type Context } from './system.js'
+import { systemLaunchctl, systemProcessTable, systemRunInteractive, type Context } from './system.js'
 
 export function createSystemContext(env: NodeJS.ProcessEnv = process.env): Context {
   return {
@@ -16,5 +16,6 @@ export function createSystemContext(env: NodeJS.ProcessEnv = process.env): Conte
     cliEntry: fileURLToPath(import.meta.url),
     hookSource: fileURLToPath(new URL('hook.zsh', import.meta.url)),
     env,
+    runInteractive: systemRunInteractive,
   }
 }

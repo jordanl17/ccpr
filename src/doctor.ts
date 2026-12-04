@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { autoState } from './auto.js'
 import { fileAgeSeconds, readTextIfExists } from './files.js'
 import { reloadLaunchJob, writePlist, writeSupportFiles } from './install.js'
 import { LAUNCHD_LABEL } from './paths.js'
@@ -91,6 +92,9 @@ export function checkSessionFormat(context: Context): Check {
   return check('session-format', 'ok', `${saveable} saveable sessions, ${running} claude processes with a terminal.`)
 }
 
+export const checkAutoOffer = (context: Context): Check =>
+  check('auto-offer', 'ok', `Automatic resume offer: ${autoState(context.paths)}.`)
+
 export function runChecks(context: Context): Check[] {
   const plistChecks = existsSync(context.paths.plistFile) ? [checkPlistPaths(context)] : []
   return [
@@ -100,6 +104,7 @@ export function runChecks(context: Context): Check[] {
     checkSessionsDir(context),
     checkLatestSnapshot(context),
     checkSessionFormat(context),
+    checkAutoOffer(context),
   ]
 }
 

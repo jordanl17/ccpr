@@ -1,4 +1,5 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { constants } from 'node:os'
 import { basename } from 'node:path'
 import type { Paths } from './paths.js'
 
@@ -29,6 +30,7 @@ export interface Context {
   cliEntry: string
   hookSource: string
   env: NodeJS.ProcessEnv
+  runInteractive(command: string, args: string[], cwd: string): number
 }
 
 const NO_TTY = '??'
@@ -80,6 +82,26 @@ export const systemProcessTable: ProcessTable = {
   claudeProcesses() {
     return parseClaudeProcesses(runCapturing('ps', ['-axo', 'pid=,tty=,command=']))
   },
+}
+
+const IGNORED_WHILE_CHILD_RUNS = ['SIGINT', 'SIGQUIT'] as const
+
+export function systemRunInteractive(command: string, args: string[], cwd: string): number {
+  const ignore = (): void => undefined
+  IGNORED_WHILE_CHILD_RUNS.forEach((signal) => process.on(signal, ignore))
+  try {
+    const result = spawnSync(command, args, { cwd, stdio: 'inherit' })
+    if (result.error) {
+      console.error(`ccpr: could not start ${command}: ${result.error.message}`)
+      return 127
+    }
+    if (result.signal === null) {
+      return result.status ?? 1
+    }
+    return 128 + (constants.signals[result.signal] ?? 0)
+  } finally {
+    IGNORED_WHILE_CHILD_RUNS.forEach((signal) => process.off(signal, ignore))
+  }
 }
 
 export function systemLaunchctl(uid: number): Launchctl {

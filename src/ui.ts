@@ -1,9 +1,13 @@
-import { cancel, confirm, intro, isCancel, log, multiselect, outro } from '@clack/prompts'
+import { existsSync } from 'node:fs'
+import { cancel, confirm, intro, isCancel, log, multiselect, outro, select } from '@clack/prompts'
 import { arm } from './arming.js'
+import { autoState, setAuto, type AutoState } from './auto.js'
+import { releaseClaim } from './claims.js'
 import { repair, runChecks, type Check, type CheckStatus } from './doctor.js'
-import { formatPendingList } from './format.js'
+import { formatPendingList, resumeCommand, singleLineName } from './format.js'
 import { install, uninstall } from './install.js'
 import { pendingEntries } from './pending.js'
+import { claimResumeEntry, resumeCandidates } from './resume.js'
 import type { Context } from './system.js'
 import type { SnapshotEntry } from './types.js'
 
@@ -37,7 +41,7 @@ export async function runList(context: Context): Promise<void> {
   console.log(formatPendingList(entries))
   if (entries.length === 0 || isInteractive() === false) {
     if (entries.length > 0) {
-      console.log("\nTo reopen them: run 'ccpr arm', then press Cmd-T once per session.")
+      console.log("\nTo reopen them: run 'ccpr arm', then press Cmd-T once per session, or run 'ccpr resume' in a session's folder.")
     }
     return
   }
@@ -52,6 +56,62 @@ export async function runList(context: Context): Promise<void> {
 export function runArmCommand(context: Context): void {
   const count = runArm(context)
   console.log(`${count} sessions queued. ${ARM_HINT}`)
+}
+
+const AUTO_MESSAGES: Record<AutoState, string> = {
+  on: 'New tabs in a freshly started terminal will offer to resume again.',
+  off: "New tabs will no longer offer to resume on their own. Run 'ccpr resume' in a folder, or 'ccpr arm' for several tabs.",
+}
+
+export function runAuto(context: Context, state: AutoState | undefined): void {
+  if (state === undefined) {
+    console.log(`Automatic resume offer: ${autoState(context.paths)}`)
+    return
+  }
+  setAuto(context.paths, state === 'on')
+  console.log(AUTO_MESSAGES[state])
+}
+
+async function chooseEntry(entries: SnapshotEntry[]): Promise<SnapshotEntry | undefined> {
+  const choice = await select({
+    message: 'Resume which session?',
+    options: entries.map((entry) => ({ value: entry.session_id, label: entry.name, hint: entry.cwd })),
+  })
+  return isCancel(choice) ? undefined : entries.find((entry) => entry.session_id === choice)
+}
+
+const CLAUDE_NOT_STARTED = 127
+
+export async function runResume(context: Context, tabCwd: string, interactive = isInteractive()): Promise<number> {
+  if (context.env.CLAUDECODE === '1') {
+    console.error('Already inside Claude Code. Run this in a plain terminal tab.')
+    return 1
+  }
+  const candidates = resumeCandidates(context, tabCwd)
+  if (candidates.length === 0) {
+    console.error(`No pending session for ${tabCwd}. Run 'ccpr list' to see all.`)
+    return 1
+  }
+  if (interactive === false) {
+    console.log(candidates.map(resumeCommand).join('\n'))
+    return 0
+  }
+  const entry = await claimResumeEntry(context, candidates, chooseEntry)
+  if (entry === undefined) {
+    console.error('No session was resumed.')
+    return 1
+  }
+  if (existsSync(entry.cwd) === false) {
+    releaseClaim(context.paths.claimsDir, entry.session_id)
+    console.error(`Folder ${entry.cwd} no longer exists. claude --resume only finds a session from its own folder.`)
+    return 1
+  }
+  console.log(`Resuming "${singleLineName(entry)}" in ${entry.cwd}`)
+  const exitCode = context.runInteractive('claude', ['--resume', entry.session_id], entry.cwd)
+  if (exitCode === CLAUDE_NOT_STARTED) {
+    releaseClaim(context.paths.claimsDir, entry.session_id)
+  }
+  return exitCode
 }
 
 const STATUS_LABEL: Record<CheckStatus, string> = { ok: 'ok  ', warn: 'warn', fail: 'FAIL' }

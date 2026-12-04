@@ -2,6 +2,7 @@ import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { armedScope, isArmed } from './arming.js'
 import { takeClaim } from './claims.js'
+import { singleLineName } from './format.js'
 import { pendingEntries } from './pending.js'
 import type { Context } from './system.js'
 import type { SnapshotEntry } from './types.js'
@@ -40,4 +41,4 @@ export function claimEntry(context: Context, tabCwd: string, terminalFresh: bool
 }
 
 export const formatClaim = (entry: SnapshotEntry): string =>
-  [entry.name.replace(/[\r\n]+/g, ' '), entry.session_id, entry.cwd].join('\n')
+  [singleLineName(entry), entry.session_id, entry.cwd].join('\n')

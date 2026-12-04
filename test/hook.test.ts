@@ -84,6 +84,23 @@ describe.skipIf(hasZsh() === false)('shell hook', () => {
     expect(readLog(sandbox.claudeLog)).toContain('--resume abc-123')
   })
 
+  it('skips fresh mode without starting node when auto-off exists', () => {
+    const sandbox = makeSandbox()
+    writeFileSync(join(sandbox.dataDir, 'auto-off'), '')
+    sandbox.run({ etime: '00:10', reply: '' })
+    expect(readLog(sandbox.runnerLog)).toBe('')
+    expect(readLog(sandbox.claudeLog)).toBe('')
+  })
+
+  it('still prompts when armed and auto-off exists', () => {
+    const sandbox = makeSandbox()
+    writeFileSync(join(sandbox.dataDir, 'auto-off'), '')
+    writeFileSync(join(sandbox.dataDir, 'armed'), '{}')
+    sandbox.run({ etime: '3-00:00:00', reply: '' })
+    expect(readLog(sandbox.runnerLog)).toContain('claim')
+    expect(readLog(sandbox.claudeLog)).toContain('--resume abc-123')
+  })
+
   it('treats a terminal started five minutes ago as old', () => {
     const sandbox = makeSandbox()
     sandbox.run({ etime: '05:00', reply: '' })
@@ -113,6 +130,26 @@ describe.skipIf(hasZsh() === false)('shell hook', () => {
     sandbox.run({ etime: '00:10', reply: 'n' })
     expect(readLog(sandbox.runnerLog)).toContain('claim')
     expect(readLog(sandbox.claudeLog)).toBe('')
+  })
+
+  it('releases the claim when the reply is n, and keeps it otherwise', () => {
+    const sandbox = makeSandbox()
+    const claimDir = join(sandbox.dataDir, 'claims', 'abc-123')
+    mkdirSync(claimDir, { recursive: true })
+    sandbox.run({ etime: '00:10', reply: 'n' })
+    expect(existsSync(claimDir)).toBe(false)
+    mkdirSync(claimDir, { recursive: true })
+    sandbox.run({ etime: '00:10', reply: '' })
+    expect(existsSync(claimDir)).toBe(true)
+  })
+
+  it('keeps the claim when the reply is n in an armed tab', () => {
+    const sandbox = makeSandbox()
+    const claimDir = join(sandbox.dataDir, 'claims', 'abc-123')
+    mkdirSync(claimDir, { recursive: true })
+    writeFileSync(join(sandbox.dataDir, 'armed'), '{}')
+    sandbox.run({ etime: '3-00:00:00', reply: 'n' })
+    expect(existsSync(claimDir)).toBe(true)
   })
 
   it('keeps working under user options that change regex and array behaviour', () => {

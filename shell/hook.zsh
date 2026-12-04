@@ -46,6 +46,8 @@ _ccpr_claim_on_first_prompt() {
   local -a claim_flags
   if _ccpr_is_armed; then
     claim_flags=()
+  elif [[ -e $_ccpr_dir/auto-off ]]; then
+    return 0
   elif _ccpr_terminal_is_fresh; then
     claim_flags=(--fresh)
   else
@@ -56,7 +58,10 @@ _ccpr_claim_on_first_prompt() {
   print -rn -- "Resume Claude session \"${fields[1]}\"? [Enter = yes, n = skip] "
   local answer
   read -r answer
-  [[ $answer == n ]] && return 0
+  if [[ $answer == n ]]; then
+    [[ ${claim_flags[1]:-} == --fresh ]] && rmdir -- $_ccpr_dir/claims/${fields[2]} 2>/dev/null
+    return 0
+  fi
   cd -- ${fields[3]} && claude --resume ${fields[2]}
 }
 

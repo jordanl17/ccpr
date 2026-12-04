@@ -9,6 +9,7 @@ export interface Paths {
   cwdCacheDir: string
   claimsDir: string
   armedFile: string
+  autoOffFile: string
   restorePointFile: string
   runnerFile: string
   bundleFile: string
@@ -33,6 +34,7 @@ export function resolvePaths(home: string, env: NodeJS.ProcessEnv): Paths {
     cwdCacheDir: join(dataDir, 'cwd-cache'),
     claimsDir: join(dataDir, 'claims'),
     armedFile: join(dataDir, 'armed'),
+    autoOffFile: join(dataDir, 'auto-off'),
     restorePointFile: join(dataDir, 'restore-point.json'),
     runnerFile: join(dataDir, 'runner'),
     bundleFile: join(dataDir, 'ccpr.mjs'),
