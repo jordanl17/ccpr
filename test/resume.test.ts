@@ -75,6 +75,19 @@ describe('claimResumeEntry', () => {
     expect(entry?.session_id).toBe('old')
   })
 
+  it('never shows an empty picker after losing the race on the last candidate', async () => {
+    const context = contextWithPending()
+    const candidates = resumeCandidates(context, '/work/project')
+    candidates.forEach(({ session_id }) => mkdirSync(join(context.paths.claimsDir, session_id), { recursive: true }))
+    const offered: string[][] = []
+    const entry = await claimResumeEntry(context, candidates, async (entries) => {
+      offered.push(sessionIds(entries))
+      return entries[0]
+    })
+    expect(entry).toBeUndefined()
+    expect(offered).toEqual([['new', 'old']])
+  })
+
   it('returns undefined when every candidate was claimed elsewhere', async () => {
     const context = contextWithPending([makeEntry('only')])
     const candidates = resumeCandidates(context, '/work/project')

@@ -18,6 +18,9 @@ export async function claimResumeEntry(
   choose: ChooseEntry,
 ): Promise<SnapshotEntry | undefined> {
   const [only] = candidates
+  if (only === undefined) {
+    return undefined
+  }
   const chosen = candidates.length === 1 ? only : await choose(candidates)
   if (chosen === undefined) {
     return undefined
