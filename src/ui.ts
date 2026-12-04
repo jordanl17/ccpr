@@ -4,7 +4,7 @@ import { arm } from './arming.js'
 import { isAutoOff, setAuto } from './auto.js'
 import { repair, runChecks, type Check, type CheckStatus } from './doctor.js'
 import { releaseClaim } from './claims.js'
-import { formatPendingList, resumeCommand } from './format.js'
+import { formatPendingList, resumeCommand, singleLineName } from './format.js'
 import { install, uninstall } from './install.js'
 import { pendingEntries } from './pending.js'
 import { claimResumeEntry, resumeCandidates } from './resume.js'
@@ -82,6 +82,8 @@ async function chooseEntry(entries: SnapshotEntry[]): Promise<SnapshotEntry | un
   return isCancel(choice) ? undefined : entries.find((entry) => entry.session_id === choice)
 }
 
+const CLAUDE_NOT_STARTED = 127
+
 export async function runResume(context: Context, tabCwd: string, interactive = isInteractive()): Promise<number> {
   if (context.env.CLAUDECODE === '1') {
     console.error('Already inside Claude Code. Run this in a plain terminal tab.')
@@ -106,8 +108,12 @@ export async function runResume(context: Context, tabCwd: string, interactive = 
     console.error(`Folder ${entry.cwd} no longer exists. claude --resume only finds a session from its own folder.`)
     return 1
   }
-  console.log(`Resuming "${entry.name.replace(/[\r\n]+/g, ' ')}" in ${entry.cwd}`)
-  return context.runInteractive('claude', ['--resume', entry.session_id], entry.cwd)
+  console.log(`Resuming "${singleLineName(entry)}" in ${entry.cwd}`)
+  const exitCode = context.runInteractive('claude', ['--resume', entry.session_id], entry.cwd)
+  if (exitCode === CLAUDE_NOT_STARTED) {
+    releaseClaim(context.paths.claimsDir, entry.session_id)
+  }
+  return exitCode
 }
 
 const STATUS_LABEL: Record<CheckStatus, string> = { ok: 'ok  ', warn: 'warn', fail: 'FAIL' }

@@ -96,6 +96,14 @@ describe('runResume', () => {
     expect(existsSync(join(context.paths.claimsDir, 'newer'))).toBe(false)
   })
 
+  it('releases the claim when claude cannot start', async () => {
+    const { context, state, folder } = setup((dir) => [inFolder('abc', dir)])
+    state.interactiveExitCode = 127
+    captureOutput()
+    expect(await runResume(context, folder, true)).toBe(127)
+    expect(existsSync(join(context.paths.claimsDir, 'abc'))).toBe(false)
+  })
+
   it('releases the claim and exits 1 when the session folder is gone', async () => {
     const gone = (folder: string) => join(folder, 'deleted')
     const { context, state, folder } = setup((dir) => [makeEntry('abc', { launch_cwd: dir, cwd: gone(dir) })])

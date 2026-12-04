@@ -2,6 +2,8 @@ import type { SnapshotEntry } from './types.js'
 
 export const shellQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`
 
+export const singleLineName = (entry: SnapshotEntry): string => entry.name.replace(/[\r\n]+/g, ' ')
+
 export const resumeCommand = (entry: SnapshotEntry): string =>
   `cd ${shellQuote(entry.cwd)} && claude --resume ${entry.session_id}`
 
