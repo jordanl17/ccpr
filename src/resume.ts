@@ -17,11 +17,11 @@ export async function claimResumeEntry(
   candidates: SnapshotEntry[],
   choose: ChooseEntry,
 ): Promise<SnapshotEntry | undefined> {
-  const [only] = candidates
-  if (only === undefined) {
+  const [first] = candidates
+  if (first === undefined) {
     return undefined
   }
-  const chosen = candidates.length === 1 ? only : await choose(candidates)
+  const chosen = candidates.length === 1 ? first : await choose(candidates)
   if (chosen === undefined) {
     return undefined
   }

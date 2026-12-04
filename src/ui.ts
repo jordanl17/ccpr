@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs'
 import { cancel, confirm, intro, isCancel, log, multiselect, outro, select } from '@clack/prompts'
 import { arm } from './arming.js'
-import { isAutoOff, setAuto } from './auto.js'
-import { repair, runChecks, type Check, type CheckStatus } from './doctor.js'
+import { autoState, setAuto, type AutoState } from './auto.js'
 import { releaseClaim } from './claims.js'
+import { repair, runChecks, type Check, type CheckStatus } from './doctor.js'
 import { formatPendingList, resumeCommand, singleLineName } from './format.js'
 import { install, uninstall } from './install.js'
 import { pendingEntries } from './pending.js'
@@ -58,8 +58,6 @@ export function runArmCommand(context: Context): void {
   console.log(`${count} sessions queued. ${ARM_HINT}`)
 }
 
-export type AutoState = 'on' | 'off'
-
 const AUTO_MESSAGES: Record<AutoState, string> = {
   on: 'New tabs in a freshly started terminal will offer to resume again.',
   off: "New tabs will no longer offer to resume on their own. Run 'ccpr resume' in a folder, or 'ccpr arm' for several tabs.",
@@ -67,7 +65,7 @@ const AUTO_MESSAGES: Record<AutoState, string> = {
 
 export function runAuto(context: Context, state: AutoState | undefined): void {
   if (state === undefined) {
-    console.log(`Automatic resume offer: ${isAutoOff(context.paths) ? 'off' : 'on'}`)
+    console.log(`Automatic resume offer: ${autoState(context.paths)}`)
     return
   }
   setAuto(context.paths, state === 'on')
