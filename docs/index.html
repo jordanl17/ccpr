@@ -58,30 +58,37 @@ code { font-family: var(--f-code); font-size: .88em; background: var(--green-t);
 .device.shake { animation: shake .32s cubic-bezier(.36, .07, .19, .97); }
 @keyframes shake { 0%, 100% { transform: none; } 15% { transform: translate(-7px, 2px) rotate(-1deg); } 35% { transform: translate(6px, -2px) rotate(.8deg); } 55% { transform: translate(-4px, 1px); } 75% { transform: translate(3px, 0); } }
 .dev-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 12px; color: #fff; font: 800 13px var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
-.dev-count { font: 400 13px var(--f-code); letter-spacing: 0; text-transform: none; background: var(--ink); color: var(--screen-fg); padding: 3px 8px; border-radius: 4px; }
+.dev-count { font: 400 13px var(--f-code); letter-spacing: 0; text-transform: none; background: var(--ink); color: var(--screen-fg); padding: 3px 8px; border-radius: 4px; min-width: 7ch; text-align: center; }
 
-.screen { position: relative; background: var(--screen); color: var(--screen-fg); border: var(--stroke); border-radius: 8px; overflow: hidden; }
-.screen-bar { display: flex; justify-content: space-between; padding: 6px 12px; border-bottom: 2px solid #1d4a3b; font: 400 12px var(--f-code); color: var(--screen-dim); }
-.screen-body { position: relative; padding: 14px 16px 16px; height: 292px; overflow: hidden; font: 400 14px/1.6 var(--f-code); }
-.screen .line { white-space: pre-wrap; overflow-wrap: break-word; }
-.screen .dim { color: var(--screen-dim); }
-.screen .you { color: #fff; }
-.screen .key { color: #fff; border-bottom: 2px solid var(--green-l); padding: 0 1px; transition: background .08s, color .08s; }
-.screen .key.down { background: var(--green-l); color: var(--screen); }
-.screen .sess { display: inline-block; margin: 6px 0; padding: 4px 12px; border: 2px solid var(--green-l); border-radius: 4px; }
-.screen .sess b { color: #fff; font-weight: 400; }
-.screen .caret { display: inline-block; width: .6em; height: 1.05em; background: var(--screen-fg); vertical-align: -.18em; }
-.screen .ecg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.screen .ecg path { fill: none; stroke: var(--green-l); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.screen .ecg .spike { stroke: #fff; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.screen.flat #demo-out { opacity: 0; }
-.screen.flat .ecg { opacity: 1; }
-.screen.flat .ecg .spike { opacity: 0; }
-.screen.jolt .ecg .flatline { opacity: 0; }
-.screen.jolt .ecg .spike { opacity: 1; animation: draw .3s ease-out forwards; }
+.screen { position: relative; background: var(--screen); color: var(--screen-fg); border: var(--stroke); border-radius: 8px; overflow: hidden; padding: 16px; display: grid; gap: 14px; font: 400 14px/1.4 var(--f-code); }
+.vitals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 120px; align-content: start; }
+.vital { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border: 2px solid #1d4a3b; border-radius: 4px; transition: opacity .25s, transform .25s; }
+.vital svg { width: 30px; height: 16px; }
+.vital svg path { fill: none; stroke: var(--green-l); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vital b { font-weight: 400; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vital small { font-size: 12px; color: var(--screen-dim); }
+.vital.gone { opacity: 0; transform: translateY(6px); }
+.vital.back { border-color: var(--green-l); }
+.vital.back small { color: var(--green-l); }
+.vital.back svg path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .45s ease-out forwards; }
+.monitor { position: relative; height: 70px; border-top: 2px solid #1d4a3b; border-bottom: 2px solid #1d4a3b; overflow: hidden; }
+.monitor svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.monitor path { fill: none; stroke: var(--green-l); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.monitor .beat { width: 200%; animation: scroll 2.4s linear infinite; }
+.monitor .flatline, .monitor .spike { opacity: 0; }
+.monitor .spike path { stroke: #fff; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.screen.dead .monitor .beat { opacity: 0; }
+.screen.dead .monitor .flatline { opacity: 1; }
+.screen.jolt .monitor .flatline { opacity: 0; }
+.screen.jolt .monitor .spike { opacity: 1; }
+.screen.jolt .monitor .spike path { animation: draw .28s ease-out forwards; }
 .screen.jolt { animation: flash .34s ease-out; }
+.device.paused .beat { animation-play-state: paused; }
+@keyframes scroll { to { transform: translateX(-50%); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes flash { 0% { background: #f2fff9; } 100% { background: var(--screen); } }
+.status { min-height: 1.4em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status.dim { color: var(--screen-dim); }
 
 .controls { display: grid; justify-items: center; gap: 12px; padding: 26px 0 2px; }
 .bezel { width: 160px; height: 160px; border-radius: 50%; border: var(--stroke); background: var(--green-d); display: grid; place-items: center; }
@@ -174,7 +181,7 @@ footer .sp { margin-left: auto; color: var(--soft); }
   .bezel { width: 136px; height: 136px; }
   .shock { width: 104px; height: 104px; }
   .shock svg { width: 50px; height: 50px; }
-  .screen-body { padding: 12px; font-size: 12px; height: 300px; }
+  .screen { padding: 12px; font-size: 13px; }
   .install .copy { letter-spacing: .02em; }
   .tabs .tab small { display: none; }
   footer .sp { margin-left: 0; }
@@ -207,22 +214,25 @@ footer .sp { margin-left: auto; color: var(--soft); }
 
     <div class="device" id="device">
       <div class="dev-top">
-        <span>After a restart</span>
-        <span class="dev-count" id="dev-count" aria-hidden="true">tab 1/3</span>
+        <span>Terminal vitals</span>
+        <span class="dev-count" id="dev-count" aria-hidden="true">3 tabs</span>
       </div>
-      <div class="screen" id="screen">
-        <div class="screen-bar" aria-hidden="true"><span id="screen-path">~/repos/docs</span><span>zsh</span></div>
-        <div class="screen-body" role="img" aria-label="Animated demo: each reopened terminal tab asks to resume its Claude Code session, and Enter brings it back.">
-          <div id="demo-out" aria-hidden="true"></div>
-          <svg class="ecg" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
-            <path class="flatline" d="M0 110 H400"/>
-            <path class="spike" pathLength="1" d="M0 110 H150 l10 -14 l10 14 h12 l12 -86 l16 150 l12 -64 h18 l14 -18 l14 18 H400"/>
-          </svg>
+      <div class="screen" id="screen" role="img" aria-label="Animated demo: three terminal tabs close on restart, then ccpr brings each session back.">
+        <ul class="vitals" aria-hidden="true">
+          <li class="vital"><svg viewBox="0 0 30 16"><path pathLength="1" d="M1 9 H9 l3 -7 l4 13 l3 -6 H29"/></svg><b>docs-rewrite</b><small>open</small></li>
+          <li class="vital"><svg viewBox="0 0 30 16"><path pathLength="1" d="M1 9 H9 l3 -7 l4 13 l3 -6 H29"/></svg><b>api-migration</b><small>open</small></li>
+          <li class="vital"><svg viewBox="0 0 30 16"><path pathLength="1" d="M1 9 H9 l3 -7 l4 13 l3 -6 H29"/></svg><b>flaky-tests</b><small>open</small></li>
+        </ul>
+        <div class="monitor" aria-hidden="true">
+          <svg class="beat" viewBox="0 0 800 70" preserveAspectRatio="none"><path d="M0 40 H60 l8 -6 l8 6 H110 l8 5 l9 -32 l9 42 l8 -15 H200 l12 -8 l12 8 H260 l8 -6 l8 6 H310 l8 5 l9 -32 l9 42 l8 -15 H400 H460 l8 -6 l8 6 H510 l8 5 l9 -32 l9 42 l8 -15 H600 l12 -8 l12 8 H660 l8 -6 l8 6 H710 l8 5 l9 -32 l9 42 l8 -15 H800"/></svg>
+          <svg class="flatline" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 40 H400"/></svg>
+          <svg class="spike" viewBox="0 0 400 70" preserveAspectRatio="none"><path pathLength="1" d="M0 40 H150 l10 -10 l10 10 h12 l12 -36 l16 62 l12 -34 h18 l14 -10 l14 10 H400"/></svg>
         </div>
+        <div class="status" id="status" aria-hidden="true">3 sessions open</div>
       </div>
       <div class="controls">
         <div class="bezel">
-          <button type="button" class="shock" id="shock" aria-label="Shock: restart the demo">
+          <button type="button" class="shock" id="shock" aria-label="Shock: bring the tabs back">
             <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56 C9 40 5 24 15 15 C22 9 30 12 32 19 C34 12 42 9 49 15 C59 24 55 40 32 56Z" fill="#fff" stroke="#0f2e26" stroke-width="3" stroke-linejoin="round"/><path d="M35 17 L26 34 H33 L29 47 L40 28 H33 Z" fill="#ff4a1c" stroke="#0f2e26" stroke-width="2" stroke-linejoin="round"/></svg>
           </button>
         </div>
@@ -347,20 +357,10 @@ footer .sp { margin-left: auto; color: var(--soft); }
 
   var device = document.getElementById('device');
   var screen = document.getElementById('screen');
-  var demoOut = document.getElementById('demo-out');
-  var screenPath = document.getElementById('screen-path');
+  var statusLine = document.getElementById('status');
   var devCount = document.getElementById('dev-count');
   var shockButton = document.getElementById('shock');
-
-  var sessions = [
-    { name: 'docs-rewrite', path: '~/repos/docs', tty: 'ttys002', choice: 'enter',
-      ask: '> Shorten the install page intro so it fits on one screen.',
-      reply: 'Done. The intro is three sentences and the install command sits above the fold.' },
-    { name: 'api-migration', path: '~/repos/api', tty: 'ttys003', choice: 'enter',
-      ask: '> Carry on with the migration.',
-      reply: 'Picking up at step 4 of 7: backfilling the new user_id column.' },
-    { name: 'flaky-tests', path: '~/repos/tests', tty: 'ttys004', choice: 'n' }
-  ];
+  var vitals = Array.from(screen.querySelectorAll('.vital'));
 
   var runId = 0;
   var cancelled = {};
@@ -370,6 +370,7 @@ footer .sp { margin-left: auto; color: var(--soft); }
 
   function updateActive() {
     active = onScreen && document.hidden === false;
+    device.classList.toggle('paused', active === false);
     if (active) { waiters.splice(0).forEach(function (resume) { resume(); }); }
   }
   function waitActive() { return active ? Promise.resolve() : new Promise(function (resume) { waiters.push(resume); }); }
@@ -387,94 +388,79 @@ footer .sp { margin-left: auto; color: var(--soft); }
     check(id);
   }
 
-  var screenBody = screen.querySelector('.screen-body');
-  function scrollDown() { screenBody.scrollTop = screenBody.scrollHeight; }
-  function addLine(html, cls) {
-    var row = document.createElement('div');
-    row.className = 'line' + (cls ? ' ' + cls : '');
-    row.innerHTML = html;
-    demoOut.appendChild(row);
-    scrollDown();
-    return row;
+  function setStatus(text, dim) {
+    statusLine.textContent = text;
+    statusLine.classList.toggle('dim', Boolean(dim));
   }
-  async function typeLine(text, cls, id) {
-    var row = addLine('', cls);
-    for (var index = 1; index <= text.length; index++) {
-      await pause(17, id);
-      row.textContent = text.slice(0, index);
-      scrollDown();
-    }
-    return row;
+  function setCount(count) { devCount.textContent = count + (count === 1 ? ' tab' : ' tabs'); }
+  function setTab(tab, state) {
+    tab.classList.remove('gone', 'back');
+    if (state === 'restored') { void tab.offsetWidth; tab.classList.add('back'); }
+    if (state === 'gone') { tab.classList.add('gone'); }
+    tab.querySelector('small').textContent = state === 'restored' ? 'restored' : 'open';
   }
-  function caret() { return '<span class="caret"></span>'; }
-  function removeCarets() { demoOut.querySelectorAll('.caret').forEach(function (node) { node.remove(); }); }
-  function choicesHtml() { return '[<span class="key" data-key="enter">Enter</span> = yes, <span class="key" data-key="n">n</span> = skip] '; }
-  function showSession(session, position) {
-    demoOut.innerHTML = '';
-    screenPath.textContent = session.path;
-    devCount.textContent = 'tab ' + (position + 1) + '/' + sessions.length;
-    addLine('Last login: Wed Dec 3 08:41 on ' + session.tty, 'dim');
+  function showAlive() {
+    screen.classList.remove('dead', 'jolt');
+    vitals.forEach(function (tab) { setTab(tab, 'open'); });
+    setCount(vitals.length);
+    setStatus(vitals.length + ' sessions open');
   }
-  function resumedLines(session) {
-    addLine('<span class="sess"><b>Claude Code</b> · ' + session.name + ' (resumed)</span>');
+  function showRestored() {
+    screen.classList.remove('dead', 'jolt');
+    vitals.forEach(function (tab) { setTab(tab, 'restored'); });
+    setCount(vitals.length);
+    setStatus('ccpr: ' + vitals.length + ' sessions restored');
   }
 
-  async function playSession(session, position, id) {
-    showSession(session, position);
-    await pause(500, id);
-    await typeLine('Resume Claude session "' + session.name + '"?', '', id);
-    addLine(choicesHtml() + caret());
-    await pause(1100, id);
-    var key = demoOut.querySelector('[data-key="' + session.choice + '"]');
-    key.classList.add('down');
-    await pause(280, id);
-    key.classList.remove('down');
-    removeCarets();
-    if (session.choice === 'n') {
-      await typeLine('Skipped.', 'dim', id);
-      addLine(session.path + ' % ' + caret());
-      await pause(1800, id);
-      return;
+  async function die(id, fast) {
+    setStatus('Restarting...', true);
+    await pause(fast ? 250 : 900, id);
+    vitals.forEach(function (tab) { setTab(tab, 'gone'); });
+    screen.classList.add('dead');
+    setCount(0);
+    setStatus('Terminal closed.', true);
+    await pause(fast ? 250 : 1000, id);
+  }
+  async function jolt(id) {
+    screen.classList.remove('jolt');
+    device.classList.remove('shake');
+    void device.offsetWidth;
+    screen.classList.add('jolt');
+    device.classList.add('shake');
+    await pause(380, id);
+    screen.classList.remove('jolt');
+    device.classList.remove('shake');
+  }
+  async function revive(id, fast) {
+    setStatus('ccpr: restoring...', true);
+    for (var position = 0; position < vitals.length; position++) {
+      await pause(fast ? 220 : 380, id);
+      setTab(vitals[position], 'restored');
+      setCount(position + 1);
+      if (position === 0) { screen.classList.remove('dead'); }
     }
-    await typeLine('Resuming ' + session.name + ' in ' + session.path + '...', 'dim', id);
-    await pause(400, id);
-    resumedLines(session);
-    await pause(450, id);
-    await typeLine(session.ask, 'you', id);
-    await pause(350, id);
-    await typeLine(session.reply, '', id);
-    addLine('<span class="you">&gt;</span> ' + caret());
-    await pause(3000, id);
+    setStatus('ccpr: ' + vitals.length + ' sessions restored');
   }
 
-  async function runLoop(id) {
+  async function runLoop(id, shocked) {
     try {
+      if (shocked) {
+        if (screen.classList.contains('dead') === false) { await die(id, true); }
+        await jolt(id);
+        await revive(id, true);
+        await pause(2200, id);
+      }
       while (true) {
-        for (var position = 0; position < sessions.length; position++) {
-          await playSession(sessions[position], position, id);
-        }
+        showAlive();
+        await pause(2000, id);
+        await die(id, false);
+        await jolt(id);
+        await revive(id, false);
+        await pause(2200, id);
       }
     } catch (error) {
       if (error !== cancelled) { throw error; }
     }
-  }
-
-  function showStaticFrame() {
-    var session = sessions[0];
-    showSession(session, 0);
-    addLine('Resume Claude session "' + session.name + '"?');
-    addLine(choicesHtml());
-    addLine('Resuming ' + session.name + ' in ' + session.path + '...', 'dim');
-    resumedLines(session);
-    addLine(session.ask, 'you');
-    addLine(session.reply);
-    addLine('<span class="you">&gt;</span> ' + caret());
-  }
-
-  function start() {
-    runId++;
-    if (reduce) { showStaticFrame(); return; }
-    runLoop(runId);
   }
 
   function shock() {
@@ -482,30 +468,12 @@ footer .sp { margin-left: auto; color: var(--soft); }
     var id = runId;
     shockButton.classList.add('down');
     setTimeout(function () { shockButton.classList.remove('down'); }, 120);
-    screen.classList.remove('flat', 'jolt');
-    device.classList.remove('shake');
-    void device.offsetWidth;
     if (reduce) {
       screen.style.background = '#f2fff9';
-      setTimeout(function () { if (id !== runId) { return; } screen.style.background = ''; start(); }, 160);
+      setTimeout(function () { if (id !== runId) { return; } screen.style.background = ''; showRestored(); }, 160);
       return;
     }
-    screen.classList.add('flat');
-    screenPath.textContent = '~';
-    devCount.textContent = 'tab -/' + sessions.length;
-    setTimeout(function () {
-      if (id !== runId) { return; }
-      screen.classList.add('jolt');
-      device.classList.add('shake');
-    }, 260);
-    setTimeout(function () {
-      if (id !== runId) { return; }
-      screen.classList.remove('flat', 'jolt');
-      device.classList.remove('shake');
-      demoOut.innerHTML = '';
-      addLine('ccpr: restoring ' + sessions.length + ' tabs...', 'dim');
-    }, 640);
-    setTimeout(function () { if (id !== runId) { return; } start(); }, 1200);
+    runLoop(id, true);
   }
 
   shockButton.addEventListener('click', shock);
@@ -514,7 +482,7 @@ footer .sp { margin-left: auto; color: var(--soft); }
   }
   document.addEventListener('visibilitychange', updateActive);
   updateActive();
-  start();
+  if (reduce) { showRestored(); } else { runId++; runLoop(runId, false); }
 
   document.querySelectorAll('.cc').forEach(function (cell) {
     var timer;
