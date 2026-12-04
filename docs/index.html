@@ -5,6 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ccpr</title>
 <meta name="description" content="Resume every Claude Code session in your terminal after a restart. ccpr notes your open sessions every minute and offers to resume each one after the restart.">
+<link rel="canonical" href="https://jordanl17.github.io/ccpr/">
+<meta name="theme-color" content="#00a35c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ccpr">
+<meta property="og:title" content="ccpr">
+<meta property="og:description" content="Resume every Claude Code session in your terminal after a restart. ccpr notes your open sessions every minute and offers to resume each one after the restart.">
+<meta property="og:url" content="https://jordanl17.github.io/ccpr/">
+<meta property="og:image" content="https://jordanl17.github.io/ccpr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ccpr: Resume every Claude Code session in your terminal after a restart.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ccpr">
+<meta name="twitter:description" content="Resume every Claude Code session in your terminal after a restart. ccpr notes your open sessions every minute and offers to resume each one after the restart.">
+<meta name="twitter:image" content="https://jordanl17.github.io/ccpr/og.png">
+<meta name="twitter:image:alt" content="ccpr: Resume every Claude Code session in your terminal after a restart.">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ccpr",
+    "description": "Resume every Claude Code session in your terminal after a restart. ccpr notes your open sessions every minute and offers to resume each one after the restart.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "url": "https://jordanl17.github.io/ccpr/",
+    "downloadUrl": "https://www.npmjs.com/package/ccpr-tool",
+    "sameAs": [
+      "https://github.com/jordanl17/ccpr"
+    ],
+    "license": "https://opensource.org/licenses/MIT",
+    "softwareRequirements": "Node 22 or later, zsh, Claude Code",
+    "image": "https://jordanl17.github.io/ccpr/og.png"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I get my Claude Code sessions back after a restart?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ccpr notes which sessions are open every 60 seconds. After a restart, or after you quit the terminal, each new tab offers to resume one of them. For any left over, run ccpr arm, then press Cmd-T once per session."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is this different from claude --resume?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "claude --resume lists past sessions newest first. It has no record of which ones were open in a tab, so a session you've had open for six weeks sits below every newer one. ccpr keeps that record."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work with Ghostty, iTerm2, Terminal or WezTerm?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The check for a freshly started terminal app knows Ghostty, iTerm2, Terminal and WezTerm. To stop new tabs offering a resume on their own, run ccpr auto off. Tabs opened after ccpr arm still ask."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does it need?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "macOS and zsh, Node 22 or later, and Claude Code run from a terminal. Nothing else is supported. Install it with npx ccpr-tool install."
+        }
+      }
+    ]
+  }
+]
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2300a35c'/%3E%3Cpath d='M3 17h7l3-9 5 17 3-8h8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,6 +236,10 @@ td { padding: 12px 18px; border-top: 2px solid #d0eadb; vertical-align: middle; 
 .limits h3 { font-size: 21px; font-weight: 800; }
 .limits p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; max-width: 62ch; }
 
+.qa { margin: 30px 0 0; display: grid; gap: 14px; }
+.qa > div { background: var(--paper); border: var(--stroke); border-radius: 10px; padding: 20px 22px; }
+.qa dt { font: 800 21px/1.25 var(--f-display); }
+.qa dd { margin: 8px 0 0; font-size: 17px; line-height: 1.5; max-width: 62ch; }
 footer { border-top: 2px solid var(--ink); margin-top: 24px; }
 footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; padding-block: 28px 44px; font-weight: 700; }
 
@@ -197,6 +280,7 @@ footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; p
       <a class="hide" href="#how">How it works</a>
       <a class="hide" href="#commands">Commands</a>
       <a href="#limits">Limits</a>
+      <a href="#faq">FAQ</a>
       <a href="https://github.com/jordanl17/ccpr" rel="noopener">GitHub</a>
     </nav>
   </header>
@@ -325,6 +409,15 @@ footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; p
       <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#ffad00" stroke="#04150f" stroke-width="3" stroke-linejoin="round"/></svg><span>B</span></span><div><h3>It relies on an undocumented Claude Code file.</h3><p>ccpr reads <code>~/.claude/sessions</code>, which Claude Code does not document, so an update could change it. <code>ccpr doctor</code> checks for this, and ccpr warns when it finds zero sessions.</p></div></li>
       <li><span class="tri" aria-hidden="true"><svg viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="#ffad00" stroke="#04150f" stroke-width="3" stroke-linejoin="round"/></svg><span>C</span></span><div><h3>Sessions started in the same folder may swap tabs.</h3><p>If two sessions start in the same folder, each can come back in the other's tab.</p></div></li>
     </ol>
+  </section>
+  <section class="blk limits faq" id="faq">
+    <h2>Questions.</h2>
+    <dl class="qa">
+      <div><dt>How do I get my Claude Code sessions back after a restart?</dt><dd>ccpr notes which sessions are open every 60 seconds. After a restart, or after you quit the terminal, each new tab offers to resume one of them. For any left over, run <code>ccpr arm</code>, then press Cmd-T once per session.</dd></div>
+      <div><dt>How is this different from claude --resume?</dt><dd><code>claude --resume</code> lists past sessions newest first. It has no record of which ones were open in a tab, so a session you've had open for six weeks sits below every newer one. ccpr keeps that record.</dd></div>
+      <div><dt>Does it work with Ghostty, iTerm2, Terminal or WezTerm?</dt><dd>Yes. The check for a freshly started terminal app knows Ghostty, iTerm2, Terminal and WezTerm. To stop new tabs offering a resume on their own, run <code>ccpr auto off</code>. Tabs opened after <code>ccpr arm</code> still ask.</dd></div>
+      <div><dt>What does it need?</dt><dd>macOS and zsh, Node 22 or later, and Claude Code run from a terminal. Nothing else is supported. Install it with <code>npx ccpr-tool install</code>.</dd></div>
+    </dl>
   </section>
 </div>
 <footer>
