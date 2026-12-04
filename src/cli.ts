@@ -4,7 +4,7 @@ import pkg from '../package.json' with { type: 'json' }
 import { claimEntry, formatClaim } from './claim.js'
 import { createSystemContext } from './context.js'
 import { writeSnapshot } from './snapshots.js'
-import { runArmCommand, runAuto, runDoctor, runInstall, runList, runUninstall, type AutoState } from './ui.js'
+import { runArmCommand, runAuto, runDoctor, runInstall, runList, runResume, runUninstall, type AutoState } from './ui.js'
 
 const program = new Command()
   .name('ccpr')
@@ -20,6 +20,21 @@ program
   .command('arm')
   .description('Queue all pending sessions for 10 minutes, then press Cmd-T once per session')
   .action(() => runArmCommand(createSystemContext()))
+
+const currentFolder = (): string => {
+  try {
+    return process.cwd()
+  } catch {
+    return process.env.PWD ?? ''
+  }
+}
+
+program
+  .command('resume')
+  .description("Resume a pending session that was launched from this folder")
+  .action(async () => {
+    process.exitCode = await runResume(createSystemContext(), currentFolder())
+  })
 
 program
   .command('auto')

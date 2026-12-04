@@ -26,11 +26,13 @@ export interface FakeSystem {
   loaded: boolean
   claudeProcessCount: number
   launchctlCalls: string[]
+  interactiveRuns: { command: string; args: string[]; cwd: string }[]
+  interactiveExitCode: number
 }
 
 export function makeContext(overrides: Partial<Context> = {}, system: Partial<FakeSystem> = {}) {
   const home = makeTempDir()
-  const state: FakeSystem = { ttys: {}, alive: [], loaded: false, claudeProcessCount: 0, launchctlCalls: [], ...system }
+  const state: FakeSystem = { ttys: {}, alive: [], loaded: false, claudeProcessCount: 0, launchctlCalls: [], interactiveRuns: [], interactiveExitCode: 0, ...system }
   const processes: ProcessTable = {
     ttyByPid: (pids) => new Map(pids.flatMap((pid) => (state.ttys[pid] === undefined ? [] : [[pid, state.ttys[pid]] as [number, string]]))),
     isAlive: (pid) => state.alive.includes(pid),
@@ -57,6 +59,10 @@ export function makeContext(overrides: Partial<Context> = {}, system: Partial<Fa
     cliEntry: join(home, 'cli.js'),
     hookSource: join(import.meta.dirname, '..', 'shell', 'hook.zsh'),
     env: {},
+    runInteractive: (command, args, cwd) => {
+      state.interactiveRuns.push({ command, args, cwd })
+      return state.interactiveExitCode
+    },
     ...overrides,
   }
   writeFileSync(context.cliEntry, '')
