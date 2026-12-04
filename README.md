@@ -2,7 +2,9 @@
 
 ![ccpr: Resume every Claude Code session in your terminal after a restart.](docs/banner.svg)
 
-Claude Code keeps no list of the terminal tabs you had open. After a reboot you are left remembering which sessions were running and where. ccpr takes a snapshot of your live sessions every minute. After a restart it lists what was running and offers to resume each session in a new tab.
+ccpr is for those of us who hoard Claude Code sessions. Sessions left open for days use more and more memory, until the Mac slows down and needs a restart. Restarting closes every tab, and the record of which sessions were open goes with them.
+
+ccpr notes which sessions are open every 60 seconds. After a restart, or after you quit the terminal, each new tab offers to resume one of them.
 
 Not affiliated with Anthropic. Claude and Claude Code are Anthropic's products.
 
@@ -73,6 +75,7 @@ Each session is claimed by one tab only, using an atomic directory per session i
 
 - ccpr relies on `~/.claude/sessions`, which Claude Code does not document. A Claude Code update can change or remove it. `ccpr doctor` warns when Claude processes with a terminal are running but none of them can be saved.
 - It does not restore terminal layout, scrollback or unsent prompts.
+- If two sessions start in the same folder, each can come back in the other's tab.
 - The launch agent stores the path of the node binary. If that node is removed, for example by a version manager, new shells print a warning until you run `npx ccpr-tool doctor --fix`.
 - The shell hook runs once per new shell. It does nothing unless the queue is armed or the terminal app started recently.
 
