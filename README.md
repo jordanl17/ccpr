@@ -4,6 +4,8 @@
 
 ccpr is for those of us who hoard Claude Code sessions. Sessions left open for days use more and more memory, until the Mac slows down and needs a restart. Restarting closes every tab, and the record of which sessions were open goes with them.
 
+`claude --resume` lists past sessions newest first. It has no record of which ones were open in a tab, so a session you've had open for six weeks sits below every newer one and you have to scroll past them to find it.
+
 ccpr notes which sessions are open every 60 seconds. After a restart, or after you quit the terminal, each new tab offers to resume one of them.
 
 Not affiliated with Anthropic. Claude and Claude Code are Anthropic's products.
