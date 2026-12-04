@@ -1,0 +1,58 @@
+{
+  "name": "ccpr-tool",
+  "version": "0.0.0-development",
+  "description": "Restore Claude Code terminal sessions after a Mac restart",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "session",
+    "restore",
+    "macos",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Jordan Lawrence",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jordanl17/ccpr.git"
+  },
+  "homepage": "https://github.com/jordanl17/ccpr#readme",
+  "bugs": "https://github.com/jordanl17/ccpr/issues",
+  "type": "module",
+  "bin": {
+    "ccpr": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "os": [
+    "darwin"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@8.15.9",
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "vitest run --maxWorkers=2",
+    "release": "semantic-release"
+  },
+  "devDependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@types/node": "^22.20.7",
+    "commander": "^15.1.0",
+    "oxlint": "^1.96.0",
+    "semantic-release": "25.0.9",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ccpr</title>
+<meta name="description" content="Restore Claude Code terminal sessions after a Mac restart. ccpr snapshots your live sessions every minute and offers to resume each one in a new tab.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2e26'/%3E%3Cpath d='M3 17h7l3-9 5 17 3-8h8' fill='none' stroke='%2334cf90' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,400..900&family=Mona+Sans:wght@400..800&family=Doto:wght@400..900&family=Fragment+Mono&display=swap">
+<style>
+:root {
+  --aed-ground: #eaf4ee; --aed-paper: #ffffff; --aed-ink: #0f2e26; --aed-soft: #4c6d62;
+  --aed-green: #0a9a62; --aed-green-d: #066c45; --aed-green-l: #34cf90; --aed-shock: #ff4a1c; --aed-amber: #f4a100; --aed-lcd: #0b2a21; --aed-lcd-fg: #a6ffd6;
+  --f-aed: "Hubot Sans", system-ui, sans-serif; --f-aed-body: "Mona Sans", system-ui, sans-serif; --f-aed-code: "Fragment Mono", "Source Code Pro", ui-monospace, monospace; --f-aed-lcd: "Doto", ui-monospace, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--aed-ground); color: var(--aed-ink); font-family: var(--f-aed-body); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--aed-amber); outline-offset: 3px; }
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+
+/* shared bits */
+.sr { position: absolute; left: -9999px; }
+.blink { animation: blink 1.4s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+
+/* ================= A: AED ================= */
+.aed h1, .aed h2, .aed h3 { font-family: var(--f-aed); margin: 0; text-wrap: balance; }
+.aed code { font-family: var(--f-aed-code); font-size: .88em; background: #dcefe5; padding: .1em .45em; border-radius: 8px; color: var(--aed-green-d); }
+.aed .bar { display: flex; justify-content: space-between; align-items: center; padding-block: 18px; gap: 14px; }
+.aed .brand { font: 800 22px/1 var(--f-aed); letter-spacing: -.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; color: var(--aed-green-d); }
+.aed .led { width: 14px; height: 14px; border-radius: 50%; background: var(--aed-green-l); box-shadow: 0 0 0 3px #bdecd6, 0 0 14px 3px var(--aed-green-l); animation: ledpulse 1.6s ease-in-out infinite; display: inline-block; }
+@keyframes ledpulse { 50% { opacity: .35; box-shadow: 0 0 0 3px #d9f5e7, 0 0 4px 0 var(--aed-green-l); } }
+.aed .nav { display: flex; gap: 20px; font: 600 15px var(--f-aed-body); }
+.aed .nav a { text-decoration: none; padding: 6px 2px; border-bottom: 3px solid transparent; }
+.aed .nav a:hover { border-color: var(--aed-green); }
+.aed .hero { display: grid; grid-template-columns: 1fr minmax(0, 480px); gap: 40px; align-items: center; padding-block: 28px 64px; }
+.aed .eyebrow { display: inline-flex; gap: 8px; align-items: center; font: 700 13px var(--f-aed-body); letter-spacing: .12em; text-transform: uppercase; color: var(--aed-green-d); background: #d3f0e2; padding: 7px 14px; border-radius: 999px; }
+.aed h1 { font-size: clamp(60px, 12vw, 120px); font-weight: 900; font-stretch: 112%; line-height: .92; letter-spacing: -.03em; color: var(--aed-green-d); margin-top: 18px; }
+.aed h1 span { color: var(--aed-shock); }
+.aed .tagline { font: 700 clamp(21px, 3.2vw, 28px)/1.2 var(--f-aed); margin: 18px 0 8px; max-width: 22ch; }
+.aed .sub { font-size: 19px; line-height: 1.5; color: var(--aed-soft); margin: 0; max-width: 36ch; }
+.aed .meta { margin-top: 22px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-weight: 700; color: var(--aed-soft); }
+.aed .meta a { color: var(--aed-green-d); text-underline-offset: 4px; }
+
+/* device */
+.device { position: relative; background: linear-gradient(165deg, var(--aed-green-l) 0%, var(--aed-green) 40%, var(--aed-green-d) 100%); border-radius: 56px 56px 64px 64px; padding: 22px 22px 28px; box-shadow: inset 0 4px 0 rgba(255,255,255,.4), inset 0 -14px 24px rgba(0,0,0,.2), 0 8px 0 #055538, 0 40px 60px -24px rgba(6,108,69,.55); }
+.device::before { content: ""; position: absolute; left: 50%; top: -18px; width: 38%; height: 30px; transform: translateX(-50%); background: linear-gradient(#2fc58b, #0a9a62); border-radius: 22px 22px 0 0; box-shadow: inset 0 3px 0 rgba(255,255,255,.4); }
+.dev-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font: 700 12px var(--f-aed-body); letter-spacing: .16em; padding: 6px 10px 14px; }
+.dev-top .st { display: inline-flex; align-items: center; gap: 10px; }
+.dev-top .led { background: #eaffe2; box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 0 18px 6px #b8ff9c; }
+.grille { display: grid; grid-template-columns: repeat(6, 5px); gap: 4px; }
+.grille i { width: 5px; height: 5px; border-radius: 50%; background: rgba(0,0,0,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.lcd { background: var(--aed-lcd); border-radius: 24px; padding: 18px 20px 14px; box-shadow: inset 0 6px 14px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.35); min-height: 168px; position: relative; overflow: hidden; }
+.lcd .prompt { font: 700 17px/1.45 var(--f-aed-lcd); letter-spacing: .02em; color: var(--aed-lcd-fg); min-height: 5.3em; text-shadow: 0 0 8px rgba(110,255,190,.45); }
+.lcd .prompt b { color: #fff; font-weight: 900; }
+.lcd .caret { display: inline-block; width: .55em; height: 1em; background: var(--aed-lcd-fg); vertical-align: -.15em; animation: blink 1s steps(1) infinite; }
+.lcd svg { display: block; width: 100%; height: 44px; margin-top: 8px; }
+.lcd .trace { fill: none; stroke: var(--aed-lcd-fg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 90 410; animation: sweep 2.6s linear infinite; filter: drop-shadow(0 0 4px rgba(110,255,190,.8)); }
+.lcd .base { fill: none; stroke: rgba(166,255,214,.18); stroke-width: 1.5; }
+@keyframes sweep { to { stroke-dashoffset: -500; } }
+.shockwrap { display: grid; place-items: center; padding: 26px 0 4px; gap: 14px; }
+.bezel { width: 184px; height: 184px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #f2fff9, #bfe8d4); display: grid; place-items: center; box-shadow: inset 0 6px 12px rgba(0,0,0,.28), 0 3px 0 rgba(255,255,255,.4); position: relative; }
+.shock { width: 148px; height: 148px; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle at 38% 28%, #ff8a5f 0%, var(--aed-shock) 45%, #d12d05 100%); box-shadow: 0 10px 0 #9d1f00, 0 18px 24px rgba(120,20,0,.45), inset 0 3px 0 rgba(255,255,255,.45); display: grid; place-items: center; position: relative; transition: transform .09s ease-out, box-shadow .09s ease-out; animation: glow 2.2s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+@keyframes glow { 50% { box-shadow: 0 10px 0 #9d1f00, 0 18px 24px rgba(120,20,0,.45), inset 0 3px 0 rgba(255,255,255,.45), 0 0 34px 8px rgba(255,92,40,.55); } }
+.shock:hover { filter: brightness(1.06); }
+.shock:active, .shock.down { transform: translateY(8px) scale(.975); box-shadow: 0 2px 0 #9d1f00, 0 4px 8px rgba(120,20,0,.4), inset 0 6px 14px rgba(90,10,0,.45); animation: none; }
+.shock svg { width: 66px; height: 66px; }
+.shock .ring { position: absolute; inset: -6px; border-radius: 50%; border: 4px solid #ffb59c; opacity: 0; pointer-events: none; }
+.shock.fired .ring { animation: ring .7s ease-out; }
+@keyframes ring { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.55); } }
+.shocklabel { color: #fff; font: 700 16px var(--f-aed); text-align: center; letter-spacing: .02em; min-height: 1.4em; }
+.shocklabel code { background: rgba(0,0,0,.25); color: #fff; font-size: 16px; }
+
+/* sections */
+.aed section.blk { padding-block: 56px; }
+.aed h2 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -.025em; }
+.aed .kick { font: 700 13px var(--f-aed-body); letter-spacing: .14em; text-transform: uppercase; color: var(--aed-green-d); display: block; margin-bottom: 10px; }
+.aed .problem { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.aed .problem p { font-size: 19px; line-height: 1.55; margin: 14px 0 0; max-width: 46ch; }
+.aed .ba { display: grid; gap: 12px; min-width: 0; }
+.aed .tabset { background: var(--aed-paper); border-radius: 28px; padding: 16px 18px 18px; box-shadow: 0 12px 30px -14px rgba(15,60,45,.3); }
+.aed .tabset .lbl { font: 800 12px var(--f-aed-body); letter-spacing: .14em; text-transform: uppercase; }
+.aed .tabset.before .lbl { color: var(--aed-green-d); }
+.aed .tabset.after .lbl { color: #c13c10; }
+.aed .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.aed .tab { border-radius: 16px 16px 8px 8px; padding: 12px 10px; min-width: 0; font: 700 14px var(--f-aed-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aed .tab small { display: block; font: 400 11px var(--f-aed-code); opacity: .7; margin-top: 4px; }
+.aed .before .tab { background: #d3f0e2; color: var(--aed-green-d); }
+.aed .after .tab { background: #ffe3d9; color: #9d3210; }
+.aed .restart { justify-self: center; background: var(--aed-ink); color: #fff; font: 700 14px var(--f-aed-body); padding: 8px 20px; border-radius: 999px; }
+
+.placard { background: var(--aed-paper); border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 6px var(--aed-green), 0 30px 50px -26px rgba(6,108,69,.5); }
+.placard-head { background: var(--aed-green); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; gap: 12px; flex-wrap: wrap; }
+.placard-head h2 { color: #fff; font-size: clamp(24px, 4vw, 36px); }
+.placard-head .tag { font: 700 12px var(--f-aed-body); letter-spacing: .14em; background: rgba(255,255,255,.2); padding: 7px 14px; border-radius: 999px; text-transform: uppercase; }
+.psteps { list-style: none; margin: 0; padding: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.pstep { background: #f2faf6; border-radius: 28px; padding: 24px 22px 26px; text-align: center; min-width: 0; transition: transform .25s; }
+.pstep:hover { transform: translateY(-4px); }
+.pstep .pic { width: 118px; height: 118px; margin: 0 auto; border-radius: 50%; background: var(--aed-green); display: grid; place-items: center; position: relative; box-shadow: inset 0 4px 0 rgba(255,255,255,.35), 0 6px 0 var(--aed-green-d); }
+.pstep:nth-child(3) .pic { background: var(--aed-shock); box-shadow: inset 0 4px 0 rgba(255,255,255,.35), 0 6px 0 #9d1f00; }
+.pstep .pic svg { width: 72px; height: 72px; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.pstep .n { position: absolute; top: -6px; left: -6px; width: 38px; height: 38px; border-radius: 50%; background: var(--aed-ink); color: #fff; font: 800 19px/38px var(--f-aed); }
+.pstep h3 { font-size: 24px; font-weight: 800; margin-top: 22px; color: var(--aed-ink); }
+.pstep h4 { margin: 10px 0 0; font: 700 17px/1.25 var(--f-aed); text-wrap: balance; }
+.pstep p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--aed-soft); }
+.pstep .left { margin-top: 10px; font-size: 15px; }
+.screen { margin: 0 28px 28px; background: var(--aed-lcd); color: var(--aed-lcd-fg); border-radius: 22px; padding: 16px 18px; font: 400 15px/1.6 var(--f-aed-code); box-shadow: inset 0 5px 12px rgba(0,0,0,.5); overflow-x: auto; }
+.screen .dim { opacity: .55; }
+.screen { cursor: text; }
+.screen:focus, .screen:focus-visible { outline: 3px solid var(--aed-amber); outline-offset: 3px; }
+.screen .key { font: 400 13px var(--f-aed-code); background: #d7fff0; color: var(--aed-lcd); border: 0; border-radius: 8px; padding: 2px 9px; margin: 0 1px; box-shadow: 0 3px 0 #6fc9a5; display: inline-block; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.screen .key.nudge { animation: key 2.4s ease-in-out infinite; }
+.screen .key:hover { background: #fff; }
+.screen .key.down, .screen .key:active { transform: translateY(3px); box-shadow: 0 0 0 #6fc9a5; animation: none; }
+.screen .key:focus-visible { outline: 3px solid var(--aed-amber); outline-offset: 2px; }
+@keyframes key { 0%, 70%, 100% { transform: none; box-shadow: 0 3px 0 #6fc9a5; } 80% { transform: translateY(3px); box-shadow: 0 0 0 #6fc9a5; } }
+.screen .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen .sess { border: 1px solid rgba(166,255,214,.45); border-radius: 10px; padding: 8px 12px; margin: 10px 0; display: inline-block; min-width: min(100%, 300px); }
+.screen .sess b { color: #fff; }
+.screen .you { color: #fff; }
+.screen .caret { display: inline-block; width: .55em; height: 1em; background: var(--aed-lcd-fg); vertical-align: -.15em; animation: blink 1s steps(1) infinite; }
+.screen .fade { animation: fadein .3s ease-out; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.demo-hint { margin: 0 28px 10px; font: 700 15px var(--f-aed-body); color: var(--aed-green-d); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; min-height: 34px; }
+.demo-hint .try { background: #d3f0e2; padding: 5px 12px; border-radius: 999px; }
+.replay { background: var(--aed-ink); color: #fff; border: 0; border-radius: 999px; padding: 6px 16px; font: 700 14px var(--f-aed-body); cursor: pointer; }
+.replay:hover { background: var(--aed-green-d); }
+
+/* install call to action */
+.install { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; width: 100%; max-width: 560px; background: var(--aed-lcd); color: var(--aed-lcd-fg); border: 0; border-radius: 28px; padding: clamp(18px, 3.4vw, 28px) clamp(18px, 3.4vw, 30px); cursor: pointer; text-align: left; box-shadow: 0 0 0 5px var(--aed-green), 0 10px 0 5px var(--aed-green-d), 0 24px 40px -16px rgba(6,108,69,.55); transition: transform .1s, box-shadow .1s; }
+.install:hover { background: #0e3a2d; }
+.install:active { transform: translateY(6px); box-shadow: 0 0 0 5px var(--aed-green), 0 4px 0 5px var(--aed-green-d); }
+.install .cmd { font: 400 clamp(20px, 6vw, 36px)/1.1 var(--f-aed-code); color: #fff; text-shadow: 0 0 14px rgba(110,255,190,.45); min-width: 0; overflow-wrap: anywhere; }
+.install .cmd i { font-style: normal; color: var(--aed-green-l); margin-right: .5ch; }
+.install .copy { flex: none; background: var(--aed-green-l); color: var(--aed-lcd); font: 800 15px var(--f-aed-body); letter-spacing: .06em; text-transform: uppercase; padding: 10px 18px; border-radius: 999px; box-shadow: 0 3px 0 var(--aed-green-d); }
+.install.copied .copy { background: #fff; }
+.install-note { margin: 12px 0 0; font: 600 15px var(--f-aed-body); color: var(--aed-soft); }
+
+.aed .tablewrap { margin-top: 26px; background: var(--aed-paper); border-radius: 28px; padding: 8px 10px; overflow-x: auto; box-shadow: 0 12px 30px -16px rgba(15,60,45,.3); }
+.aed table { border-collapse: collapse; width: 100%; min-width: 460px; }
+.aed th { text-align: left; font: 700 12px var(--f-aed-body); letter-spacing: .14em; text-transform: uppercase; color: var(--aed-soft); padding: 14px 16px 8px; }
+.aed td { padding: 12px 16px; border-top: 2px solid #e4f1ea; vertical-align: middle; font-size: 17px; line-height: 1.4; }
+.aed .cc { position: relative; border: 0; background: #d3f0e2; color: var(--aed-green-d); font: 400 15px var(--f-aed-code); padding: 9px 14px; border-radius: 14px; cursor: pointer; box-shadow: 0 3px 0 #9fd6bc; transition: transform .08s, box-shadow .08s, background .2s; white-space: nowrap; }
+.aed .cc:hover { background: #bfeadb; }
+.aed .cc:active { transform: translateY(3px); box-shadow: 0 0 0 #9fd6bc; }
+.aed .cc.copied { background: var(--aed-green); color: #fff; }
+.aed .cc .tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--aed-ink); color: #fff; font: 700 12px var(--f-aed-body); padding: 4px 10px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.aed .cc.copied .tip { opacity: 1; }
+.aed .never ul, .aed .limits ol { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.aed .never ul { grid-template-columns: 1fr 1fr; }
+.aed .never li { display: flex; gap: 16px; align-items: flex-start; background: var(--aed-paper); border-radius: 24px; padding: 20px; font: 700 18px/1.3 var(--f-aed); box-shadow: 0 10px 24px -16px rgba(15,60,45,.35); min-width: 0; }
+.aed .never li small { display: block; font: 400 16px/1.45 var(--f-aed-body); color: var(--aed-soft); margin-top: 6px; }
+.aed .tick { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--aed-green); display: grid; place-items: center; box-shadow: 0 3px 0 var(--aed-green-d); }
+.aed .tick svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.aed .limits li { display: flex; gap: 18px; background: #fff7e0; border-radius: 24px; padding: 20px 22px; align-items: flex-start; }
+.aed .limits .tri { flex: none; width: 44px; height: 44px; background: var(--aed-amber); clip-path: polygon(50% 4%, 100% 94%, 0 94%); display: grid; place-items: end center; padding-bottom: 5px; font: 800 17px var(--f-aed); color: var(--aed-ink); }
+.aed .limits h3 { font-size: 20px; font-weight: 800; }
+.aed .limits p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; max-width: 62ch; }
+.aed footer { border-top: 3px solid #cfe6da; margin-top: 40px; padding-block: 28px 44px; }
+.aed footer .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-weight: 700; }
+.aed footer .sp { margin-left: auto; color: var(--aed-soft); }
+
+@media (max-width: 860px) {
+  .aed .hero, .aed .problem, .aed .never ul { grid-template-columns: 1fr; }
+  .aed .psteps { grid-template-columns: 1fr; padding: 18px; }
+  .aed .screen { margin: 0 18px 18px; }
+  .aed .nav .hide { display: none; }
+}
+@media (max-width: 420px) {
+  .bezel { width: 160px; height: 160px; } .shock { width: 128px; height: 128px; }
+  .aed .tabs .tab small { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="aed" id="v-aed">
+  <div class="wrap">
+    <header class="bar">
+      <a class="brand" href="#aed" aria-label="ccpr home"><span class="led" aria-hidden="true"></span>ccpr</a>
+      <nav class="nav" aria-label="Page sections">
+        <a class="hide" href="#aed-how" data-jump>How it works</a>
+        <a class="hide" href="#aed-commands" data-jump>Commands</a>
+        <a href="#aed-limits" data-jump>Limits</a>
+        <a href="https://github.com/jordanl17/ccpr" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><span class="led" aria-hidden="true"></span>For Claude Code on macOS</span>
+        <h1>ccpr<span>.</span></h1>
+        <p class="tagline">Restores your Claude Code sessions after a restart.</p>
+        <p class="sub">Restart your Mac or quit the terminal, and each session offers to resume.</p>
+        <button class="install" id="aed-install" type="button" aria-label="Copy install command: npx ccpr-tool install"><span class="cmd"><i aria-hidden="true">$</i>npx ccpr-tool install</span><span class="copy" id="aed-install-copy">Copy</span></button>
+        <p class="install-note">Run it once in your terminal.</p>
+        <div class="meta"><a href="https://github.com/jordanl17/ccpr" rel="noopener">github.com/jordanl17/ccpr &rarr;</a><span>Open source. Installs from npm. macOS and zsh.</span></div>
+      </div>
+
+      <div class="device" aria-label="ccpr unit">
+        <div class="dev-top">
+          <span class="st"><span class="led" aria-hidden="true"></span>READY</span>
+          <span class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="lcd">
+          <div class="prompt" id="aed-prompt" aria-live="off">Analysing sessions...<br>Reading which are open.<br><b>Nothing is changed.</b></div>
+          <svg viewBox="0 0 500 44" preserveAspectRatio="none" aria-hidden="true">
+            <path class="base" d="M0 28 H500"/>
+            <path class="trace" pathLength="500" d="M0 28 H60 l8-6 l8 6 H130 l8 6 l9-26 l9 36 l8-16 H230 l12-9 l12 9 H330 l8 6 l9-26 l9 36 l8-16 H430 l12-9 l12 9 H500"/>
+          </svg>
+        </div>
+        <div class="shockwrap">
+          <div class="bezel">
+            <button class="shock" id="aed-shock" type="button" aria-label="Copy install command: npx ccpr-tool install">
+              <span class="ring"></span>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56 C9 40 5 24 15 15 C22 9 30 12 32 19 C34 12 42 9 49 15 C59 24 55 40 32 56Z" fill="#fff"/><path d="M35 17 L26 34 H33 L29 47 L40 28 H33 Z" fill="#d12d05"/></svg>
+            </button>
+          </div>
+          <div class="shocklabel" id="aed-label">Press to copy <code>npx ccpr-tool install</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" id="aed-problem">
+      <div class="problem">
+        <div>
+          <span class="kick">The problem</span>
+          <h2>A restart closes every tab.</h2>
+          <p>Each Claude Code session runs in its own terminal tab, and some stay open for days.</p>
+          <p><strong>Restart your Mac or quit the terminal and the tabs close.</strong> The record of which sessions were open goes with them.</p>
+          <p>The conversations are still on disk. Finding each one and resuming it by hand is the slow part.</p>
+        </div>
+        <div class="ba">
+          <div class="tabset before"><span class="lbl">Before</span><div class="tabs"><div class="tab">api-migration<small>3f9a-61c2</small></div><div class="tab">docs-rewrite<small>b07e-d418</small></div><div class="tab">flaky-tests<small>91cd-0a5e</small></div></div></div>
+          <div class="restart">Restart</div>
+          <div class="tabset after"><span class="lbl">After</span><div class="tabs"><div class="tab">zsh<small>no session</small></div><div class="tab">zsh<small>no session</small></div><div class="tab">zsh<small>no session</small></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" id="aed-how">
+      <div class="placard">
+        <div class="placard-head"><h2>How it works</h2><span class="tag">Install once. Restart as normal.</span></div>
+        <ol class="psteps">
+          <li class="pstep">
+            <div class="pic"><span class="n" aria-hidden="true">1</span>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 C10 38 6 22 16 14 C23 9 30 12 32 18 C34 12 41 9 48 14 C58 22 54 38 32 54Z"/><path d="M14 32 H24 l4-8 l6 16 l4-8 H50"/></svg></div>
+            <h3>Note</h3>
+            <h4>Every 60 seconds, it reads your open sessions.</h4>
+            <p>A background job reads which Claude Code sessions are open. It is read-only.</p>
+          </li>
+          <li class="pstep">
+            <div class="pic"><span class="n" aria-hidden="true">2</span>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 19 A19 19 0 1 0 44 19"/><path d="M32 8 V30"/></svg></div>
+            <h3>Restart</h3>
+            <h4>Restart as normal.</h4>
+            <p>Update macOS, quit the terminal, lose power. Nothing to do first.</p>
+          </li>
+          <li class="pstep">
+            <div class="pic"><span class="n" aria-hidden="true">3</span>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="13" r="6"/><path d="M32 21 V40 M32 27 L19 35 M32 27 L45 35 M32 40 L24 57 M32 40 L40 57"/><path d="M10 22 Q5 33 10 44 M54 22 Q59 33 54 44"/></svg></div>
+            <h3>Resume</h3>
+            <h4>Each reopened tab asks to resume.</h4>
+            <p>Each tab asks <code>Resume Claude session "name"? [Enter = yes, n = skip]</code></p>
+            <p class="left">For any left over, run <code>ccpr arm</code>, then press Cmd-T once per session.</p>
+          </li>
+        </ol>
+        <div class="demo-hint" id="demo-hint"><span class="try" id="demo-try">Try it: press Enter</span></div>
+        <div class="screen" id="demo" tabindex="0" role="group" aria-label="Interactive terminal demo. Press Enter to resume the session, or n to skip."><div id="demo-out"></div></div>
+      </div>
+    </section>
+
+    <section class="blk" id="aed-commands">
+      <span class="kick">Commands</span>
+      <h2>Six commands. Click one to copy it.</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><button type="button" class="cc" data-copy="ccpr install">ccpr install<span class="tip">Copied</span></button></td><td>Installs the background job that reads open sessions every 60 seconds.</td></tr>
+            <tr><td><button type="button" class="cc" data-copy="ccpr uninstall">ccpr uninstall<span class="tip">Copied</span></button></td><td>Removes everything ccpr installed.</td></tr>
+            <tr><td><button type="button" class="cc" data-copy="ccpr list">ccpr / ccpr list<span class="tip">Copied</span></button></td><td>Lists the sessions it has noted as open.</td></tr>
+            <tr><td><button type="button" class="cc" data-copy="ccpr arm">ccpr arm<span class="tip">Copied</span></button></td><td>Queues leftover sessions so each new tab offers one. Press Cmd-T once per session.</td></tr>
+            <tr><td><button type="button" class="cc" data-copy="ccpr doctor">ccpr doctor<span class="tip">Copied</span></button></td><td>Checks the setup and whether Claude Code's session files still read correctly.</td></tr>
+            <tr><td><button type="button" class="cc" data-copy="ccpr snapshot">ccpr snapshot<span class="tip">Copied</span></button></td><td>Reads the open sessions now, outside the 60-second schedule.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="blk never" id="aed-never">
+      <span class="kick">Safety</span>
+      <h2>It leaves your sessions alone.</h2>
+      <ul>
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span>Never touches running sessions<small>Nothing is sent to a session that is open.</small></span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span>Read-only background job<small>It reads which sessions are open and changes nothing in them.</small></span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span>Never edits your conversations<small>They stay as Claude Code left them.</small></span></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span><span>Uninstall removes everything<small><code>ccpr uninstall</code> removes everything ccpr installed.</small></span></li>
+      </ul>
+    </section>
+
+    <section class="blk limits" id="aed-limits">
+      <span class="kick">Limits</span>
+      <h2>What it can't do yet.</h2>
+      <ol>
+        <li><span class="tri" aria-hidden="true">A</span><div><h3>macOS and zsh only.</h3><p>Other systems and shells are not supported.</p></div></li>
+        <li><span class="tri" aria-hidden="true">B</span><div><h3>It relies on an undocumented Claude Code file.</h3><p>ccpr reads <code>~/.claude/sessions</code>, which Claude Code does not document, so an update could change it. <code>ccpr doctor</code> checks for this, and ccpr warns when it finds zero sessions.</p></div></li>
+        <li><span class="tri" aria-hidden="true">C</span><div><h3>Sessions started in the same folder may swap tabs.</h3><p>If two sessions start in the same folder, each can come back in the other's tab.</p></div></li>
+      </ol>
+    </section>
+  </div>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#aed" style="text-decoration:none"><span class="led" aria-hidden="true"></span>ccpr</a>
+      <span>MIT license</span>
+      <a href="https://github.com/jordanl17/ccpr" rel="noopener">GitHub</a>
+      <span class="sp">Not affiliated with Anthropic.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function copyText(text, done) {
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = text; area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(area); area.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(area); done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+  }
+
+  document.querySelectorAll('[data-jump]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var target = document.querySelector(link.getAttribute('href'));
+      if (target) { event.preventDefault(); target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+    });
+  });
+
+  var shock = document.getElementById('aed-shock');
+  var label = document.getElementById('aed-label');
+  var labelTimer;
+  function press() {
+    shock.classList.add('down');
+    setTimeout(function () { shock.classList.remove('down'); }, 140);
+    shock.classList.remove('fired'); void shock.offsetWidth; shock.classList.add('fired');
+    copyText('npx ccpr-tool install', function () {
+      label.innerHTML = 'Copied. Run it in your terminal.';
+      clearTimeout(labelTimer);
+      labelTimer = setTimeout(function () { label.innerHTML = 'Press to copy <code>npx ccpr-tool install</code>'; }, 2200);
+    });
+  }
+  shock.addEventListener('click', press);
+
+  var prompt = document.getElementById('aed-prompt');
+  var script = [
+    'Analysing sessions...<br>Reading which are open.<br><b>Nothing is changed.</b>',
+    'Checking every 60 seconds.<br>Read-only.<br><b>Sessions noted.</b>',
+    'After a restart.<br>Each tab offers its session.<br><b>Enter = yes, n = skip.</b>'
+  ];
+  if (!reduce) {
+    var line = 0;
+    setInterval(function () {
+      line = (line + 1) % script.length;
+      prompt.style.opacity = '0';
+      setTimeout(function () { prompt.innerHTML = script[line]; prompt.style.opacity = '1'; }, 220);
+    }, 4200);
+    prompt.style.transition = 'opacity .22s';
+  }
+
+
+  var demo = document.getElementById('demo');
+  var demoOut = document.getElementById('demo-out');
+  var demoHint = document.getElementById('demo-hint');
+  var demoState = 'idle';
+  var runId = 0;
+  var demoVisible = false;
+  var initialHtml = '<div class="line dim">Last login: Wed Dec  3 08:41:07 on ttys002</div><div class="line">Resume Claude session "docs-rewrite"? [<button type="button" class="key nudge" data-key="enter">Enter</button> = yes, <button type="button" class="key" data-key="n">n</button> = skip]</div>';
+  var hintHtml = '<span class="try">Try it: press Enter</span>';
+
+  function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function addLine(html, cls) {
+    var row = document.createElement('div');
+    row.className = 'line fade' + (cls ? ' ' + cls : '');
+    row.innerHTML = html;
+    demoOut.appendChild(row);
+    return row;
+  }
+  async function typeLine(text, cls, id) {
+    var row = addLine('', cls);
+    if (reduce) { row.textContent = text; return row; }
+    for (var index = 1; index <= text.length; index++) {
+      if (id !== runId) { return row; }
+      row.textContent = text.slice(0, index);
+      await sleep(16);
+    }
+    return row;
+  }
+  function finishHint() {
+    demoHint.innerHTML = '<button type="button" class="replay" id="demo-replay">Replay</button>';
+  }
+  function resetDemo() {
+    runId++;
+    demoState = 'idle';
+    demoOut.innerHTML = initialHtml;
+    demoHint.innerHTML = hintHtml;
+  }
+  async function playResume() {
+    var id = ++runId;
+    var key = demoOut.querySelector('[data-key="enter"]');
+    if (key) { key.classList.remove('nudge'); key.classList.add('down'); if (!reduce) { await sleep(180); } if (key) { key.classList.remove('down'); } }
+    if (id !== runId) { return; }
+    demoHint.innerHTML = '';
+    await typeLine('Resuming docs-rewrite in ~/repos/docs...', 'dim', id);
+    if (id !== runId) { return; }
+    if (!reduce) { await sleep(450); }
+    addLine('<span class="sess"><b>Claude Code</b><br>Session: docs-rewrite (resumed)<br>Folder: ~/repos/docs</span>');
+    if (!reduce) { await sleep(450); }
+    if (id !== runId) { return; }
+    await typeLine('> Shorten the install page intro so it fits on one screen.', 'you', id);
+    if (id !== runId) { return; }
+    if (!reduce) { await sleep(350); }
+    await typeLine('Done. The intro is now three sentences and the install command sits above the fold. Want me to make the same cut on the commands page?', '', id);
+    if (id !== runId) { return; }
+    addLine('<span class="you">&gt;</span> <span class="caret" aria-hidden="true"></span>');
+    demoState = 'done';
+    finishHint();
+  }
+  async function playSkip() {
+    var id = ++runId;
+    var key = demoOut.querySelector('[data-key="n"]');
+    if (key) { key.classList.add('down'); if (!reduce) { await sleep(180); } key.classList.remove('down'); }
+    if (id !== runId) { return; }
+    demoOut.querySelector('[data-key="enter"]').classList.remove('nudge');
+    demoHint.innerHTML = '';
+    await typeLine('Skipped.', 'dim', id);
+    if (id !== runId) { return; }
+    addLine('~ % <span class="caret" aria-hidden="true"></span>');
+    demoState = 'done';
+    finishHint();
+  }
+  function choose(choice) {
+    if (demoState !== 'idle') { return; }
+    demoState = 'playing';
+    if (choice === 'enter') { playResume(); } else { playSkip(); }
+  }
+
+  resetDemo();
+  demoOut.addEventListener('click', function (event) {
+    var key = event.target.closest('[data-key]');
+    if (key) { choose(key.dataset.key); }
+  });
+  demoHint.addEventListener('click', function (event) {
+    if (event.target.closest('#demo-replay')) { resetDemo(); demo.focus({ preventScroll: true }); }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { demoVisible = entries[0].intersectionRatio >= 0.5; }, { threshold: [0, 0.5, 1] }).observe(demo);
+  }
+  document.addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) { return; }
+    var pressed = event.key === 'Enter' ? 'enter' : (event.key === 'n' || event.key === 'N') ? 'n' : '';
+    if (pressed === '') { return; }
+    var target = event.target;
+    var insideDemo = demo.contains(target);
+    if (target.closest && target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) { return; }
+    if (insideDemo === false && target.closest && target.closest('a, button, summary, [role="button"]')) { return; }
+    if (insideDemo === false && demoVisible === false) { return; }
+    if (demoState !== 'idle') { if (insideDemo && pressed === 'enter') { event.preventDefault(); } return; }
+    event.preventDefault();
+    choose(pressed);
+  });
+
+  var install = document.getElementById('aed-install');
+  var installCopy = document.getElementById('aed-install-copy');
+  var installTimer;
+  install.addEventListener('click', function () {
+    copyText('npx ccpr-tool install', function () {
+      install.classList.add('copied'); installCopy.textContent = 'Copied';
+      clearTimeout(installTimer);
+      installTimer = setTimeout(function () { install.classList.remove('copied'); installCopy.textContent = 'Copy'; }, 1800);
+    });
+  });
+
+  document.querySelectorAll('.cc').forEach(function (cell) {
+    var timer;
+    cell.addEventListener('click', function () {
+      copyText(cell.dataset.copy, function () {
+        cell.classList.add('copied'); clearTimeout(timer);
+        timer = setTimeout(function () { cell.classList.remove('copied'); }, 1200);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
