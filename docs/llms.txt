@@ -1,0 +1,30 @@
+# ccpr
+
+> Resume every Claude Code session in your terminal after a restart. ccpr notes your open sessions every 60 seconds, and after a restart each new tab offers to resume one.
+
+ccpr is for people who hoard Claude Code sessions. Restarting closes every tab and the record of which sessions were open goes with them. `claude --resume` lists past sessions newest first and has no record of which ones were open in a tab.
+
+Requires macOS and zsh, Node 22 or later, and Claude Code run from a terminal. Not affiliated with Anthropic.
+
+## Install
+
+`npx ccpr-tool install`
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `ccpr`, `ccpr list` | Show pending sessions and offer to queue some |
+| `ccpr arm` | Queue all pending sessions for 10 minutes |
+| `ccpr resume` | Resume a pending session launched from the current folder |
+| `ccpr auto on\|off` | Turn the offer in a freshly started terminal on or off |
+| `ccpr install` | Install the launch agent and shell hook |
+| `ccpr uninstall` | Remove them and offer to delete saved data |
+| `ccpr snapshot` | Save live sessions (run by launchd) |
+| `ccpr doctor` | Check the installation and offer repairs |
+
+## Links
+
+- [GitHub repository](https://github.com/jordanl17/ccpr)
+- [npm package](https://www.npmjs.com/package/ccpr-tool)
+- [Site](https://jordanl17.github.io/ccpr/)

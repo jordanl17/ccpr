@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jordanl17.github.io/ccpr/sitemap.xml
